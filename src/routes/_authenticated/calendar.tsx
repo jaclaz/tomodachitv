@@ -136,7 +136,7 @@ function UpcomingRow({ item }: { item: UpcomingItem }) {
     >
       <div className="h-20 w-14 flex-shrink-0 overflow-hidden rounded-md bg-muted">
         {poster ? (
-          <img
+          <img decoding="async"
             src={poster}
             alt={item.title}
             className="h-full w-full object-cover"

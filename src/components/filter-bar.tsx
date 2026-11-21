@@ -213,7 +213,7 @@ export function FilterBar({ type, value, onChange }: Props) {
             <SelectItem key={p.provider_id} value={String(p.provider_id)}>
               <span className="flex items-center gap-2">
                 {p.logo_path && (
-                  <img
+                  <img decoding="async"
                     src={providerLogoUrl(p.logo_path)}
                     alt=""
                     className="h-4 w-4 rounded"

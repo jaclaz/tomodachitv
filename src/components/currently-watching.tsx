@@ -123,7 +123,7 @@ export function CurrentlyWatching() {
               >
                 <div className="h-32 w-[86px] overflow-hidden rounded-md bg-muted">
                   {s.poster_path ? (
-                    <img
+                    <img decoding="async"
                       src={posterUrl(s.poster_path, "w185")}
                       alt={s.title}
                       loading="lazy"

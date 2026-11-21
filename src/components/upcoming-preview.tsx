@@ -64,7 +64,7 @@ export function UpcomingPreview() {
               >
                 <div className="h-16 w-11 flex-shrink-0 overflow-hidden rounded-md bg-muted">
                   {poster ? (
-                    <img
+                    <img decoding="async"
                       src={poster}
                       alt={item.title}
                       className="h-full w-full object-cover"

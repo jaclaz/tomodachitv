@@ -36,7 +36,7 @@ export function MediaCard({ item, onDismiss, dismissLabel }: MediaCardProps) {
     >
       <div className="aspect-[2/3] w-full overflow-hidden rounded-xl bg-muted">
         {image ? (
-          <img
+          <img decoding="async"
             src={image}
             alt={item.title}
             loading="lazy"

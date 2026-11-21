@@ -190,7 +190,7 @@ export function SearchBar() {
                     {item.media_type === "person" ? (
                       <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-muted text-xs font-bold text-muted-foreground">
                         {item.profile_path ? (
-                          <img
+                          <img decoding="async"
                             src={profileUrl(item.profile_path, "w185") || ""}
                             alt=""
                             className="h-full w-full object-cover"
@@ -202,7 +202,7 @@ export function SearchBar() {
                     ) : (
                       <div className="flex h-10 w-7 items-center justify-center overflow-hidden rounded bg-muted text-xs font-bold text-muted-foreground">
                         {item.poster_path ? (
-                          <img
+                          <img decoding="async"
                             src={`https://image.tmdb.org/t/p/w92${item.poster_path}`}
                             alt=""
                             className="h-full w-full object-cover"

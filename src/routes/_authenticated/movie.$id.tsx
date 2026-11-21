@@ -153,7 +153,7 @@ function MovieDetailPage() {
       <section className="relative overflow-hidden rounded-2xl border border-border">
         <div className="absolute inset-0">
           {backdrop ? (
-            <img src={backdrop} alt="" className="h-full w-full object-cover" />
+            <img decoding="async" src={backdrop} alt="" className="h-full w-full object-cover" />
           ) : (
             <div className="h-full w-full bg-gradient-to-br from-primary/20 to-accent/20" />
           )}
@@ -166,7 +166,7 @@ function MovieDetailPage() {
           <div className="hidden sm:block sm:w-40 md:w-48 lg:w-52">
             <div className="aspect-[2/3] overflow-hidden rounded-xl border border-border shadow-2xl">
               {poster ? (
-                <img
+                <img decoding="async"
                   src={poster}
                   alt={movie.title}
                   className="h-full w-full object-cover"

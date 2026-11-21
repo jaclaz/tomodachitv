@@ -56,7 +56,7 @@ export function PosterStrip({
             className="block h-full w-full"
           >
             {item.poster_path ? (
-              <img
+              <img decoding="async"
                 src={posterUrl(item.poster_path)}
                 alt={item.title}
                 loading="lazy"

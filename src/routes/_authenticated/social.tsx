@@ -140,7 +140,7 @@ function ActivityFeed() {
               >
                 <div className="h-14 w-10 flex-shrink-0 overflow-hidden rounded-md bg-muted">
                   {a.poster_path ? (
-                    <img
+                    <img decoding="async"
                       src={posterUrl(a.poster_path)}
                       alt=""
                       loading="lazy"

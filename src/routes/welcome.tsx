@@ -92,7 +92,7 @@ function BackdropRotator({ paths }: { paths: string[] }) {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       {paths.map((path, i) => (
-        <img
+        <img decoding="async"
           key={path}
           src={backdropSrc(path)}
           alt=""
@@ -116,7 +116,7 @@ function PosterWall({ paths }: { paths: string[] }) {
         style={{ transform: "scale(1.25) rotate(-6deg)" }}
       >
         {tiles.map((path, i) => (
-          <img
+          <img decoding="async"
             key={`${path}-${i}`}
             src={posterSrc(path)}
             alt=""
@@ -181,7 +181,7 @@ function Landing() {
 
       <header className="relative mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
         <div className="flex items-center gap-2 font-display text-lg font-bold">
-          <img src={logo} alt="" className="h-8 w-8" /> TomodachiTV
+          <img decoding="async" src={logo} alt="" className="h-8 w-8" /> TomodachiTV
         </div>
         <Link to="/auth" className="rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-card">
           Sign in
@@ -189,7 +189,7 @@ function Landing() {
       </header>
 
       <section className="relative mx-auto max-w-4xl px-6 pb-20 pt-16 text-center sm:pt-24">
-        <img src={logo} alt="TomodachiTV onigiri" className="landing-float mx-auto mb-8 h-24 w-24 sm:h-28 sm:w-28" />
+        <img decoding="async" src={logo} alt="TomodachiTV onigiri" className="landing-float mx-auto mb-8 h-24 w-24 sm:h-28 sm:w-28" />
         <h1 className="landing-in font-display text-4xl font-extrabold leading-tight sm:text-6xl">
           Every show. Every movie.<br />
           <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">Shared with friends.</span>

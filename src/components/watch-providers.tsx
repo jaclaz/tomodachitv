@@ -243,7 +243,7 @@ function ProviderPill({
       className="flex h-10 shrink-0 items-center gap-2 rounded-lg border border-border bg-background/60 p-1.5 pr-3"
     >
       {prov.logo_path ? (
-        <img
+        <img decoding="async"
           src={providerLogoUrl(prov.logo_path)}
           alt={prov.provider_name}
           className="h-7 w-7 rounded-md object-cover"

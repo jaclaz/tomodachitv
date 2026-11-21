@@ -67,7 +67,7 @@ export function SidebarPanel({ onNavigate }: { onNavigate?: () => void }) {
   const sidebarContent = (
     <div className="flex h-full flex-col bg-canvas">
       <div className="flex h-16 items-center gap-3 px-6">
-        <img
+        <img decoding="async"
           src={logoUrl}
           alt="TomodachiTV logo"
           width={36}

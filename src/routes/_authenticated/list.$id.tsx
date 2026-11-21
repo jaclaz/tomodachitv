@@ -137,7 +137,7 @@ function ListDetailPage() {
               >
                 <div className="aspect-[2/3] overflow-hidden">
                   {item.poster_path ? (
-                    <img
+                    <img decoding="async"
                       src={posterUrl(item.poster_path)}
                       alt={item.title}
                       loading="lazy"

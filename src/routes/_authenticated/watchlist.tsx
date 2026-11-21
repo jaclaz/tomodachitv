@@ -275,7 +275,7 @@ function WatchlistPage() {
               >
                 <div className="aspect-[2/3] overflow-hidden rounded-t-xl bg-muted">
                   {item.poster_path ? (
-                    <img
+                    <img decoding="async"
                       src={posterUrl(item.poster_path)}
                       alt={item.series_name}
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"

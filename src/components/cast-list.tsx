@@ -42,7 +42,7 @@ export function CastList({ id, type, limit = 18 }: CastListProps) {
                 >
                   <div className="aspect-[2/3] overflow-hidden rounded-lg bg-muted">
                     {img ? (
-                      <img
+                      <img decoding="async"
                         src={img}
                         alt={c.name}
                         loading="lazy"

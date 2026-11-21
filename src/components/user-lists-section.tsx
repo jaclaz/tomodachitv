@@ -202,7 +202,7 @@ function ListCard({
                 return (
                   <div key={i} className="overflow-hidden bg-muted">
                     {p ? (
-                      <img
+                      <img decoding="async"
                         src={posterUrl(p)}
                         alt=""
                         loading="lazy"

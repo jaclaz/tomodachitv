@@ -553,7 +553,7 @@ export function EpisodeList({ series }: EpisodeListProps) {
                       >
                         <div className="aspect-video w-32 flex-shrink-0 overflow-hidden rounded-md border border-border bg-muted sm:w-40">
                           {still ? (
-                            <img
+                            <img decoding="async"
                               src={still}
                               alt={ep.name}
                               loading="lazy"

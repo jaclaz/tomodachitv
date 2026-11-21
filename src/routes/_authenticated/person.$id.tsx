@@ -75,7 +75,7 @@ function PersonDetailPage() {
         <div className="sm:float-left sm:mr-6 sm:mb-4 w-40 sm:w-52">
           <div className="aspect-[2/3] overflow-hidden rounded-xl border border-border bg-muted">
             {profile ? (
-              <img src={profile} alt={person.name} className="h-full w-full object-cover" />
+              <img decoding="async" src={profile} alt={person.name} className="h-full w-full object-cover" />
             ) : (
               <div className="flex h-full w-full items-center justify-center">
                 <span className="font-display text-3xl font-bold text-muted-foreground">

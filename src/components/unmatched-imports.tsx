@@ -148,7 +148,7 @@ function GroupRow({ group, onChanged }: { group: FailedGroup; onChanged: () => v
                   className="flex items-center gap-3 rounded-lg border border-border/60 p-2"
                 >
                   {r.poster_path ? (
-                    <img
+                    <img decoding="async"
                       src={`https://image.tmdb.org/t/p/w92${r.poster_path}`}
                       alt={r.title}
                       loading="lazy"

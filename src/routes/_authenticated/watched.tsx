@@ -462,7 +462,7 @@ function WatchedPage() {
               >
                 <div className="aspect-[2/3] overflow-hidden rounded-t-xl bg-muted">
                   {item.poster_path ? (
-                    <img
+                    <img decoding="async"
                       src={posterUrl(item.poster_path)}
                       alt={item.title}
                       loading="lazy"

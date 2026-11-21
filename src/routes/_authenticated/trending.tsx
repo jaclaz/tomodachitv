@@ -190,7 +190,7 @@ function TrendingListsSection() {
                     return (
                       <div key={i} className="overflow-hidden bg-muted">
                         {p ? (
-                          <img src={posterUrl(p)} alt="" loading="lazy" className="h-full w-full object-cover" />
+                          <img decoding="async" src={posterUrl(p)} alt="" loading="lazy" className="h-full w-full object-cover" />
                         ) : null}
                       </div>
                     );

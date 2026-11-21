@@ -329,7 +329,7 @@ function ReportCard({
             </p>
           )}
           {report.reported_banner_url && (
-            <img
+            <img decoding="async"
               src={report.reported_banner_url}
               alt="Reported banner"
               className="mt-2 h-24 w-full max-w-md rounded-md object-cover"

@@ -32,7 +32,7 @@ export function HeroSection({
       {/* Background */}
       <div className="absolute inset-0">
         {backdrop ? (
-          <img
+          <img decoding="async"
             src={backdrop}
             alt=""
             className="h-full w-full object-cover"
@@ -55,7 +55,7 @@ export function HeroSection({
             className="block aspect-[2/3] overflow-hidden rounded-xl border border-border shadow-2xl"
           >
             {poster ? (
-              <img
+              <img decoding="async"
                 src={poster}
                 alt={item.title}
                 className="h-full w-full object-cover transition-transform hover:scale-105"
