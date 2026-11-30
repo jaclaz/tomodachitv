@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type DragEvent as ReactDragEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import JSZip from "jszip";
@@ -315,6 +315,9 @@ function ImportPage() {
   const [failedCount, setFailedCount] = useState<number>(0);
   const [retrying, setRetrying] = useState(false);
   const [autoStatus, setAutoStatus] = useState<"idle" | "syncing" | "waiting" | "backoff">("idle");
+  const [isDragging, setIsDragging] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const dragDepthRef = useRef(0);
   const loopTokenRef = useRef(0);
   const loopRunningRef = useRef(false);
 
@@ -330,6 +333,60 @@ function ImportPage() {
     void refreshPendingCounts();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Dropping a file outside the target must not navigate away from the import.
+  useEffect(() => {
+    const preventFileNavigation = (event: DragEvent) => {
+      if (event.dataTransfer?.types.includes("Files")) event.preventDefault();
+    };
+    window.addEventListener("dragover", preventFileNavigation);
+    window.addEventListener("drop", preventFileNavigation);
+    return () => {
+      window.removeEventListener("dragover", preventFileNavigation);
+      window.removeEventListener("drop", preventFileNavigation);
+    };
+  }, []);
+
+  const hasDraggedFiles = (event: ReactDragEvent<HTMLElement>) =>
+    Array.from(event.dataTransfer.types).includes("Files");
+
+  const handleDragEnter = (event: ReactDragEvent<HTMLElement>) => {
+    if (!hasDraggedFiles(event)) return;
+    event.preventDefault();
+    if (busy) return;
+    dragDepthRef.current += 1;
+    setIsDragging(true);
+  };
+
+  const handleDragOver = (event: ReactDragEvent<HTMLElement>) => {
+    if (!hasDraggedFiles(event)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = busy ? "none" : "copy";
+  };
+
+  const handleDragLeave = (event: ReactDragEvent<HTMLElement>) => {
+    if (!hasDraggedFiles(event)) return;
+    event.preventDefault();
+    dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+    if (dragDepthRef.current === 0) setIsDragging(false);
+  };
+
+  const handleDrop = (event: ReactDragEvent<HTMLElement>) => {
+    if (!hasDraggedFiles(event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    dragDepthRef.current = 0;
+    setIsDragging(false);
+    if (busy) return;
+    const files = Array.from(event.dataTransfer.files);
+    if (!files.length) return;
+    if (files.length > 1) {
+      toast.error("Please drop one CSV or ZIP file at a time.");
+      return;
+    }
+    const file = files[0];
+    if (file) startUpload(file);
+  };
 
 
   // Continuous background resolver: whenever there are pending items, poll the
@@ -598,6 +655,14 @@ function ImportPage() {
 
   const handleUpload = async (file: File) => {
     const name = file.name.toLowerCase();
+    if (!name.endsWith(".csv") && !name.endsWith(".zip")) {
+      toast.error("Please choose a TV Time or Tomodachi ZIP, or a Netflix CSV.");
+      return;
+    }
+    if (file.size === 0) {
+      toast.error("This file is empty. Choose a CSV or ZIP that contains your history.");
+      return;
+    }
     if (name.endsWith(".csv")) {
       const text = await file.text();
       const parsed = Papa.parse<Row>(text, { header: true, skipEmptyLines: true });
@@ -610,6 +675,13 @@ function ImportPage() {
       return;
     }
     await handleFile(file);
+  };
+
+  const startUpload = (file: File) => {
+    void handleUpload(file).catch((err) => {
+      console.error(err);
+      toast.error("Couldn't read that file. Please try exporting it again.");
+    });
   };
 
   const handleFile = async (file: File) => {
@@ -1069,16 +1141,29 @@ function ImportPage() {
 
 
 
-      <div className="rounded-2xl border border-border bg-surface p-8">
-        <label className="flex cursor-pointer flex-col items-center justify-center gap-4 text-center">
+      <div className="rounded-2xl border border-border bg-surface p-4 sm:p-6">
+        <div
+          data-testid="import-dropzone"
+          aria-busy={busy}
+          onDragEnter={handleDragEnter}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+          className={`flex min-h-64 flex-col items-center justify-center gap-4 rounded-xl border-2 border-dashed p-6 text-center transition-colors sm:p-8 ${
+            isDragging
+              ? "border-primary bg-primary/10"
+              : "border-border hover:border-primary/60 hover:bg-primary/5"
+          }`}
+        >
           <input
+            ref={fileInputRef}
             type="file"
             accept=".zip,.csv,text/csv,application/zip,application/x-zip-compressed"
             className="hidden"
             disabled={busy}
             onChange={(e) => {
               const f = e.target.files?.[0];
-              if (f) void handleUpload(f);
+              if (f) startUpload(f);
               e.target.value = "";
             }}
           />
@@ -1117,21 +1202,34 @@ function ImportPage() {
             </div>
           ) : (
             <>
-              <FileArchive className="h-10 w-10 text-primary" />
-              <div>
+              <div
+                className={`rounded-full bg-primary/10 p-4 transition-transform ${
+                  isDragging ? "scale-110" : ""
+                }`}
+              >
+                <FileArchive className="h-9 w-9 text-primary" />
+              </div>
+              <div aria-live="polite">
                 <p className="font-display text-base font-semibold">
-                  Drop your TV Time ZIP or Netflix CSV here
+                  {isDragging ? "Release to import your file" : "Drag and drop your file here"}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Large histories may take a few minutes to match.
+                  TV Time ZIP, Netflix CSV, or Tomodachi backup ZIP
                 </p>
               </div>
-              <Button type="button" variant="secondary">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => fileInputRef.current?.click()}
+              >
                 <Upload className="h-4 w-4" /> Choose file
               </Button>
+              <p className="text-xs text-muted-foreground">
+                One file at a time · large histories may take a few minutes
+              </p>
             </>
           )}
-        </label>
+        </div>
       </div>
 
       {counts && !busy && (

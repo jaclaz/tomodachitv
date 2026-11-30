@@ -1,2 +1,4 @@
 - [x] Raggruppare gli episodi nelle attività degli amici e collegare i nomi ai profili.
 - [x] Verificare raggruppamento e navigazione dalla pagina Tomodachi.
+- [x] Rendere funzionanti e intuitivi trascinamento e selezione file nella pagina Import.
+- [x] Verificare al primo clic e con un file trascinato, senza modificare la libreria.

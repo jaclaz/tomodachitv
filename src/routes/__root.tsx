@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { Toaster } from "@/components/ui/sonner";
 
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
@@ -110,6 +111,7 @@ function RootComponent() {
         aria-hidden="true"
       />
       <Outlet />
+      <Toaster position="top-center" />
     </QueryClientProvider>
   );
 }
