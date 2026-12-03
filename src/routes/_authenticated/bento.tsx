@@ -128,9 +128,14 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
   if (comps.length) s.push({ key: "comp", content: (
     <>
       <Headline kicker={`${fmt(Math.round(t.hours))} hours could also be…`} title="A little perspective" />
-      <ol className="flex min-h-0 flex-1 flex-col justify-evenly divide-y divide-bento-cream/15">
-        {timeComparisons(d.totalMinutes, 6).map((c, k) => { const I = ICONS[c.icon]; return <li key={c.text} className="bento-cell flex items-center gap-4 py-4 sm:gap-6"><I className="h-8 w-8 shrink-0 text-bento-salmon sm:h-12 sm:w-12" /><div className="min-w-0"><p className="mb-2 text-[10px] font-bold text-bento-matcha">SAME TIME, DIFFERENT STORY / 0{k + 1}</p><p className="text-base font-semibold sm:text-2xl">{c.text}</p></div></li>; })}
-      </ol>
+      <BentoGrid>
+        {(() => { const list = timeComparisons(d.totalMinutes, 6); return list.map((c, k) => { const I = ICONS[c.icon]; const n = c.count >= 10 ? fmt(Math.round(c.count)) : (Math.round(c.count * 10) / 10).toString(); const hero = k === 0; const last = k === list.length - 1 && list.length % 2 === 0; return (
+          <BentoCell key={c.text} hero={hero} span={hero ? "4x2" : last ? "4x1" : "2x1"} tone={hero ? "tamago" : (["surface", "plum", "nori", "salmon", "surface"] as const)[(k - 1) % 5]} className={`justify-between ${k % 3 === 2 ? "bento-pattern" : ""}`}>
+            <div className="flex items-start justify-between gap-2"><p className={`font-bento leading-none ${hero ? "text-7xl sm:text-8xl" : "text-4xl"}`}>{n}×</p><I className={`shrink-0 ${hero ? "h-12 w-12" : "h-6 w-6"} opacity-80`} /></div>
+            <p className={`${hero ? "text-lg" : "line-clamp-2 text-xs"} font-semibold`}>{c.text}</p>
+          </BentoCell>
+        ); }); })()}
+      </BentoGrid>
     </>
   ) });
 
@@ -194,7 +199,7 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
           <BentoCell span="4x3" tone="surface" kicker="Most rewatched" className="gap-2">
             <div className="grid min-h-0 flex-1 grid-cols-3 gap-2">
               {d.rewatches.top.slice(0, 3).map((r, k) => (
-                <div key={r.key} className="relative min-h-0 overflow-hidden rounded-lg bg-bento-ink-2">
+                <div key={r.key} className="relative min-h-0 overflow-hidden rounded-xl bg-bento-ink-2">
                   {r.poster_path && <img src={poster(r.poster_path, "w342") ?? undefined} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover" />}
                   <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-bento-ink to-transparent p-2 pt-8">
                     <Rank n={k + 1} className="text-2xl text-bento-salmon" />
@@ -256,7 +261,7 @@ function MiniList({ kicker, items, tone }: { kicker: string; items: BentoTitle[]
         {items.map((x, i) => (
           <li key={x.tmdb_id} className="flex min-h-0 min-w-0 items-center gap-1.5">
             <Rank n={i + 1} className="w-6 shrink-0 text-base text-bento-salmon" />
-            {x.poster_path && <img src={poster(x.poster_path, "w92") ?? undefined} alt="" decoding="async" className="h-full max-h-10 w-6 shrink-0 rounded-sm object-contain" />}
+            {x.poster_path && <img src={poster(x.poster_path, "w92") ?? undefined} alt="" decoding="async" className="aspect-[2/3] h-full max-h-10 w-auto shrink-0 rounded-md object-cover" />}
             <span className="min-w-0 truncate text-xs font-semibold">{x.title}</span>
           </li>
         ))}
@@ -287,7 +292,7 @@ function Summary({ d, hours }: { d: BentoData; hours: number }) {
       <StatCell span="1x1" kicker="Eps" value={d.episodes} index={2} />
       <StatCell span="1x1" tone="nori" kicker="Movies" value={d.movies} index={3} />
       <BentoCell span="1x1" tone="plum" kicker="Genre">
-        <p className="line-clamp-2 font-bento text-lg uppercase leading-[.9]">{d.topGenres[0]?.name ?? "—"}</p>
+        <p className="line-clamp-2 font-bento text-2xl uppercase leading-[.9]">{d.topGenres[0]?.name ?? "—"}</p>
       </BentoCell>
       {d.topShows.length > 0 && <MiniList kicker="Top shows" items={d.topShows.slice(0, 10)} tone="surface" />}
       {d.topMovies.length > 0 && <MiniList kicker="Top movies" items={d.topMovies.slice(0, 10)} tone="nori" />}
