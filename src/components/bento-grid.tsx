@@ -1,7 +1,7 @@
 import { Children, createContext, isValidElement, useContext, useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 
-export type Span = "1x1" | "2x1" | "1x2" | "2x2" | "4x1" | "4x2" | "3x1";
+export type Span = "1x1" | "2x1" | "1x2" | "2x2" | "4x1" | "4x2" | "3x1" | "2x3" | "4x3";
 export type Tone = "surface" | "nori" | "cream" | "salmon" | "tamago" | "plum" | "matcha";
 
 const SPAN: Record<Span, string> = {
@@ -12,6 +12,8 @@ const SPAN: Record<Span, string> = {
   "3x1": "col-span-3 row-span-1",
   "4x1": "col-span-4 row-span-1",
   "4x2": "col-span-4 row-span-2",
+  "2x3": "col-span-2 row-span-3",
+  "4x3": "col-span-4 row-span-3",
 };
 const TONE: Record<Tone, string> = {
   surface: "bg-bento-ink-2 text-bento-cream",
@@ -27,11 +29,8 @@ const IndexCtx = createContext(0);
 
 export function BentoGrid({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`@container ${className}`}>
-      <div
-        className="grid grid-flow-dense grid-cols-4 gap-(--bento-gutter)"
-        style={{ gridAutoRows: "calc((100cqw - 3 * var(--bento-gutter)) / 4)" }}
-      >
+    <div className={`@container min-h-0 flex-1 ${className}`}>
+      <div className="grid h-full grid-flow-dense grid-cols-4 gap-(--bento-gutter)" style={{ gridAutoRows: "minmax(0, 1fr)" }}>
         {Children.map(children, (child, i) =>
           isValidElement(child) ? <IndexCtx.Provider value={i}>{child}</IndexCtx.Provider> : child,
         )}
@@ -46,16 +45,11 @@ export function BentoCell({
   span?: Span; tone?: Tone; hero?: boolean; poster?: string | null; kicker?: string; className?: string; children?: ReactNode;
 }) {
   const i = useContext(IndexCtx);
-  const style = {
-    "--i": i,
-    ...(poster
-      ? { backgroundImage: `linear-gradient(to top, oklch(0.17 0.012 60 / .9), transparent 60%), url(${poster})`, backgroundSize: "cover", backgroundPosition: "center" }
-      : {}),
-  } as CSSProperties;
+  const style = { "--i": i } as CSSProperties;
   return (
     <div
       className={[
-        "bento-cell relative flex min-w-0 flex-col justify-between overflow-hidden p-3 font-bento-sans",
+        "bento-cell relative flex min-h-0 min-w-0 flex-col justify-between overflow-hidden p-4 font-bento-sans @[22rem]:p-5",
         hero ? "rounded-[28px]" : "rounded-[20px]",
         SPAN[span],
         poster ? "bg-bento-ink-2 text-bento-cream" : `${TONE[tone]} bento-rice`,
@@ -63,8 +57,15 @@ export function BentoCell({
       ].join(" ")}
       style={style}
     >
-      {kicker && <span className="text-[11px] font-bold uppercase tracking-[0.18em] opacity-70">{kicker}</span>}
-      {children}
+      {poster && (
+        <>
+          <img src={poster} alt="" aria-hidden="true" decoding="async" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-xl" />
+          <img src={poster} alt="" decoding="async" className="absolute inset-0 h-full w-full object-contain" />
+          <span className="absolute inset-0 bg-linear-to-t from-bento-ink/95 via-bento-ink/20 to-bento-ink/40" />
+        </>
+      )}
+      {kicker && <span className="relative z-10 text-[11px] font-bold uppercase tracking-[0.18em] opacity-70">{kicker}</span>}
+      {poster ? <div className="relative z-10 flex flex-1 flex-col justify-between gap-2 [text-shadow:0_1px_8px_var(--bento-ink)]">{children}</div> : children}
     </div>
   );
 }
@@ -142,7 +143,7 @@ export function Onigiri({ className = "", loading = false, done = false }: { cla
 export function OnigiriCell({ done = false }: { done?: boolean }) {
   return (
     <BentoCell tone="nori" className="items-center justify-center">
-      <Onigiri done={done} className="h-full max-h-20 w-full" />
+      <Onigiri done={done} className="h-full max-h-24 w-full" />
     </BentoCell>
   );
 }

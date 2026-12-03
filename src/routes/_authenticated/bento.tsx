@@ -56,29 +56,46 @@ function Headline({ kicker, title }: { kicker: string; title: string }) {
   );
 }
 
-function TitleCell({ item, rank, span, hero, meta, wide }: { item: BentoTitle; rank: number; span: "2x2" | "1x2" | "1x1" | "2x1"; hero?: boolean; meta: string; wide?: boolean }) {
-  const img = wide ? poster(item.backdrop_path ?? item.poster_path, "w780") : poster(item.poster_path);
+function TitleCell({ item, rank, span, meta }: { item: BentoTitle; rank: number; span: "2x3" | "2x2" | "4x2"; meta: string }) {
   return (
-    <BentoCell span={span} hero={hero} poster={img} tone="nori">
-      <Rank n={rank} className={hero ? "text-6xl" : "text-3xl"} />
+    <BentoCell span={span} hero poster={poster(item.poster_path, "w780")}>
+      <Rank n={rank} className="text-6xl text-bento-tamago" />
       <div className="min-w-0">
-        <p className={`line-clamp-2 font-bold leading-tight ${hero ? "text-base" : "text-xs"}`}>{item.title}</p>
-        <p className="text-[11px] opacity-70">{meta}</p>
+        <p className="line-clamp-2 text-base font-bold leading-tight">{item.title}</p>
+        <p className="text-xs opacity-80">{meta}</p>
       </div>
     </BentoCell>
   );
 }
 
-function TopTitles({ items, metaOf, mirrored }: { items: BentoTitle[]; metaOf: (x: BentoTitle) => string; mirrored?: boolean }) {
-  const [a, b, c, d, e] = items;
+function RankList({ items, start, metaOf, kicker, tone = "surface", span = "2x3", rankTone = "text-bento-salmon" }: { items: { key: string | number; title: string; poster_path?: string | null }[]; start: number; metaOf: (i: number) => string; kicker?: string; tone?: "surface" | "nori"; span?: "2x3" | "2x2" | "4x1" | "4x2"; rankTone?: string }) {
+  return (
+    <BentoCell span={span} tone={tone} kicker={kicker} className="justify-start gap-2">
+      <ol className="flex min-h-0 flex-1 flex-col justify-around gap-1">
+        {items.map((x, k) => (
+          <li key={x.key} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5">
+            <Rank n={start + k} className={`w-8 text-2xl ${rankTone}`} />
+            <div className="min-w-0">
+              <p className="truncate text-[13px] font-bold leading-tight">{x.title}</p>
+              <p className="truncate text-[11px] opacity-70">{metaOf(k)}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </BentoCell>
+  );
+}
+
+function TopTitles({ items, metaOf, label, total }: { items: BentoTitle[]; metaOf: (x: BentoTitle) => string; label: string; total: string }) {
+  const [a, ...rest] = items;
+  const list = rest.map((x) => ({ key: x.tmdb_id, title: x.title }));
   return (
     <BentoGrid>
-      {a && <TitleCell item={a} rank={1} span={mirrored ? "2x1" : "2x2"} hero meta={metaOf(a)} wide={mirrored} />}
-      {b && <TitleCell item={b} rank={2} span={mirrored ? "2x2" : "1x2"} meta={metaOf(b)} />}
-      {c && <TitleCell item={c} rank={3} span="1x1" meta={metaOf(c)} />}
-      {d && <TitleCell item={d} rank={4} span="1x1" meta={metaOf(d)} />}
-      {e && <TitleCell item={e} rank={5} span="2x1" meta={metaOf(e)} wide />}
-      <OnigiriCell />
+      {a && <TitleCell item={a} rank={1} span="2x3" meta={metaOf(a)} />}
+      {list.length > 0 && <RankList items={list} start={2} metaOf={(k) => metaOf(rest[k])} span="2x3" />}
+      <BentoCell span="4x1" tone="plum" kicker={label}>
+        <p className="font-bento text-4xl leading-[.9]">{total}</p>
+      </BentoCell>
     </BentoGrid>
   );
 }
@@ -138,31 +155,37 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
 
   if (comps.length) s.push({ key: "comp", content: (
     <>
-      <Headline kicker="In that time you could have" title="Done all this" />
+      <Headline kicker={`${fmt(Math.round(t.hours))} hours is enough to`} title="Trade it for" />
       <BentoGrid>
-        {comps.map((c, i) => {
+        {comps.map((c, k) => {
           const I = ICONS[c.icon];
+          const tone = (["plum", "salmon", "nori"] as const)[k] ?? "surface";
+          const big = c.count >= 10 ? fmt(Math.round(c.count)) : String(Math.round(c.count * 10) / 10);
           return (
-            <BentoCell key={c.text} span={i === 0 ? "4x2" : "4x1"} hero={i === 0} tone={i === 0 ? "matcha" : i === 1 ? "surface" : "nori"}>
-              <I className={i === 0 ? "h-10 w-10" : "h-6 w-6"} />
-              <p className={`font-semibold leading-snug ${i === 0 ? "text-xl" : "text-sm"}`}>{c.text}</p>
+            <BentoCell key={c.text} span={k === 0 ? "4x2" : "2x2"} hero={k === 0} tone={tone}>
+              <div className="flex items-start justify-between gap-3">
+                <p className="font-bento leading-[.85]" style={{ fontSize: k === 0 ? "clamp(4rem, 24cqw, 9rem)" : "clamp(2.5rem, 13cqw, 5rem)" }}>{big}×</p>
+                <I className={k === 0 ? "h-12 w-12 shrink-0" : "h-7 w-7 shrink-0"} />
+              </div>
+              <p className={`font-semibold leading-snug ${k === 0 ? "text-lg" : "text-sm"}`}>{c.text}</p>
             </BentoCell>
           );
         })}
+        {comps.length < 3 && <OnigiriCell />}
       </BentoGrid>
     </>
   ) });
 
   if (d.topShows.length) s.push({ key: "shows", content: (
     <>
-      <Headline kicker={`${fmt(d.episodes)} episodes · ${d.showsCount} shows`} title="Top 5 shows" />
-      <TopTitles items={d.topShows} metaOf={(x) => `${x.count} eps · ${Math.round(x.minutes / 60)}h`} />
+      <Headline kicker={`${fmt(d.episodes)} episodes · ${d.showsCount} shows`} title={`Top ${d.topShows.length} shows`} />
+      <TopTitles items={d.topShows} label="Episodes this year" total={fmt(d.episodes)} metaOf={(x) => `${x.count} eps · ${Math.round(x.minutes / 60)}h`} />
     </>
   ) });
   if (d.topMovies.length) s.push({ key: "movies", content: (
     <>
-      <Headline kicker={`${fmt(d.movies)} movies watched`} title="Top 5 movies" />
-      <TopTitles mirrored items={d.topMovies} metaOf={(x) => (x.count > 1 ? `${x.count}× watched` : `${x.minutes} min`)} />
+      <Headline kicker={`${fmt(d.movies)} movies watched`} title={`Top ${d.topMovies.length} movies`} />
+      <TopTitles items={d.topMovies} label="Movies this year" total={fmt(d.movies)} metaOf={(x) => (x.count > 1 ? `${x.count}× watched` : `${x.minutes} min`)} />
     </>
   ) });
 
@@ -177,8 +200,8 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
             <p className="text-sm font-semibold">{fmt(Math.round(d.topGenres[0].minutes / 60))} hours</p>
           </BentoCell>
           {d.topGenres.slice(1).map((g, i) => (
-            <BentoCell key={g.name} span="2x1" tone={i % 2 ? "nori" : "surface"}>
-              <div className="flex items-baseline gap-2"><Rank n={i + 2} className="text-2xl" /><span className="truncate text-sm font-bold">{g.name}</span></div>
+            <BentoCell key={g.name} span={i === d.topGenres.length - 2 && i % 2 === 0 ? "4x1" : "2x1"} tone={i % 2 ? "nori" : "surface"}>
+              <div className="flex items-baseline gap-2"><Rank n={i + 2} className="text-2xl text-bento-salmon" /><span className="truncate text-sm font-bold">{g.name}</span></div>
               <div className="bento-chopstick" style={{ "--p": g.minutes / max, "--accent": "var(--bento-salmon)" } as CSSProperties} />
             </BentoCell>
           ))}
@@ -187,28 +210,40 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
     ) });
   }
 
-  if (d.rewatches.count > 0) {
-    const [top, ...rest] = d.rewatches.top;
-    s.push({ key: "rewatch", content: (
+  const rwSlide = (key: string, title: string, kicker: string, list: BentoData["rewatches"]["top"]) => {
+    const [top, ...rest] = list.slice(0, 10);
+    if (!top) return;
+    const times = list.reduce((n, r) => n + r.times, 0);
+    const label = (r: BentoData["rewatches"]["top"][number]) => (r.season_number != null ? `${r.title} · S${r.season_number}` : r.title);
+    const meta = (r: BentoData["rewatches"]["top"][number]) => `${r.times}× again${r.parts > 1 ? ` · ${r.parts} films` : ""}`;
+    s.push({ key, content: (
       <>
-        <Headline kicker="Comfort food" title="Rewatches" />
+        <Headline kicker={kicker} title={title} />
         <BentoGrid>
-          <StatCell hero span="2x2" tone="plum" kicker="Second helpings" value={d.rewatches.count} unit="×" label={`${fmt(Math.round(d.rewatches.minutes / 60))} hours again`} />
-          {top && (
-            <BentoCell span="2x2" poster={poster(top.poster_path)}>
-              <Rank n={1} className="text-5xl" />
-              <div><p className="line-clamp-2 text-sm font-bold leading-tight">{top.title}</p><p className="text-[11px] opacity-70">{top.times}×{top.parts > 1 ? ` · ${top.parts} films` : ""}</p></div>
-            </BentoCell>
-          )}
-          {rest.map((r, i) => (
-            <BentoCell key={r.key} span="1x1" poster={poster(r.poster_path, "w342")}>
-              <Rank n={i + 2} className="text-2xl" />
-              <p className="truncate text-[10px] font-bold">{r.times}× {r.title}</p>
-            </BentoCell>
-          ))}
+          <BentoCell span="2x3" hero poster={poster(top.poster_path, "w780")}>
+            <Rank n={1} className="text-6xl text-bento-tamago" />
+            <div><p className="line-clamp-2 text-base font-bold leading-tight">{label(top)}</p><p className="text-xs opacity-80">{meta(top)}</p></div>
+          </BentoCell>
+          <StatCell span="2x1" tone="plum" kicker="Rewatches" value={times} unit="×" />
+          {rest.length > 0 ? (
+            <RankList items={rest.map((r) => ({ key: r.key, title: label(r) }))} start={2} metaOf={(k) => meta(rest[k])} span="2x2" />
+          ) : <BentoCell span="2x2" tone="nori" className="items-center justify-center"><Onigiri className="h-24 w-24" /></BentoCell>}
         </BentoGrid>
       </>
     ) });
+  };
+  if (d.rewatches.count > 0) {
+    s.push({ key: "rewatch", content: (
+      <BentoGrid>
+        <StatCell hero span="4x2" tone="plum" kicker="Comfort food · second helpings" value={d.rewatches.count} unit="×" label={`${fmt(Math.round(d.rewatches.minutes / 60))} hours watched again`} />
+        <StatCell span="2x1" tone="salmon" kicker="Shows" value={d.rewatches.top.filter((r) => r.media_type === "tv").reduce((n, r) => n + r.times, 0)} index={1} />
+        <StatCell span="2x1" tone="nori" kicker="Movies" value={d.rewatches.top.filter((r) => r.media_type === "movie").reduce((n, r) => n + r.times, 0)} index={2} />
+        <OnigiriCell />
+        <BentoCell span="3x1" tone="surface" className="justify-end"><p className="text-base font-semibold leading-snug">Some bites are worth a second taste.</p></BentoCell>
+      </BentoGrid>
+    ) });
+    rwSlide("rewatch-tv", "Shows rewatched", "Back for more seasons", d.rewatches.top.filter((r) => r.media_type === "tv"));
+    rwSlide("rewatch-movie", "Movies rewatched", "Played on repeat", d.rewatches.top.filter((r) => r.media_type !== "tv"));
   }
 
   if (d.topMonth || d.topDay) s.push({ key: "peak", content: (
@@ -238,12 +273,12 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
 
 function MiniList({ kicker, items, tone }: { kicker: string; items: BentoTitle[]; tone: "surface" | "nori" }) {
   return (
-    <BentoCell span="2x2" tone={tone} kicker={kicker} className="justify-start gap-1.5">
-      <ol className="space-y-1">
+    <BentoCell span="2x3" tone={tone} kicker={kicker} className="justify-start gap-1.5">
+      <ol className="flex flex-1 flex-col justify-around">
         {items.map((x, i) => (
           <li key={x.tmdb_id} className="flex min-w-0 items-center gap-1.5">
-            <Rank n={i + 1} className="w-5 shrink-0 text-sm" />
-            <span className="min-w-0 truncate text-[11px] font-semibold">{x.title}</span>
+            <Rank n={i + 1} className="w-6 shrink-0 text-base text-bento-salmon" />
+            <span className="min-w-0 truncate text-xs font-semibold">{x.title}</span>
           </li>
         ))}
       </ol>
@@ -270,8 +305,8 @@ function Summary({ d, hours }: { d: BentoData; hours: number }) {
       <StatCell span="2x1" tone="tamago" kicker="Hours" value={hours} index={1} />
       <StatCell span="1x1" kicker="Episodes" value={d.episodes} index={2} />
       <StatCell span="1x1" tone="nori" kicker="Movies" value={d.movies} index={3} />
-      {d.topShows.length > 0 && <MiniList kicker="Top shows" items={d.topShows} tone="surface" />}
-      {d.topMovies.length > 0 && <MiniList kicker="Top movies" items={d.topMovies} tone="nori" />}
+      {d.topShows.length > 0 && <MiniList kicker="Top shows" items={d.topShows.slice(0, 7)} tone="surface" />}
+      {d.topMovies.length > 0 && <MiniList kicker="Top movies" items={d.topMovies.slice(0, 7)} tone="nori" />}
       {d.topGenres[0] && (
         <BentoCell span="2x1" tone="surface" kicker="Top genre">
           <p className="truncate font-bento text-2xl uppercase leading-[.9]">{d.topGenres[0].name}</p>
@@ -333,7 +368,7 @@ function Stories({ data, onClose, onYear }: { data: BentoData; onClose: () => vo
         </div>
         <button aria-label="Previous" className="absolute inset-y-0 left-0 z-10 w-1/3 cursor-default" onClick={prev} />
         <button aria-label="Next" className="absolute inset-y-0 right-0 z-10 w-2/3 cursor-default" onClick={next} />
-        <div key={slide.key} className="pointer-events-none relative z-0 flex h-full flex-col justify-center overflow-hidden px-3 pb-6 pt-16 [&_button]:pointer-events-auto">
+        <div key={slide.key} className="pointer-events-none relative z-0 flex h-full flex-col overflow-hidden px-3 pb-4 pt-16 sm:px-4 [&_button]:pointer-events-auto">
           {slide.content}
         </div>
       </div>

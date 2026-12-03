@@ -83,7 +83,7 @@ export const getBento = createServerFn({ method: "POST" })
       } catch { /* ignore */ }
     }));
     for (const e of rwMap.values()) if (e.media_type === "movie") e.collection = cols.get(e.tmdb_id) ?? null;
-    const rewatches = { count: rw?.length ?? 0, minutes: rwMinutes, top: groupRewatches([...rwMap.values()]).map(({ collection: _c, ...x }) => x) };
+    const rewatches = { count: rw?.length ?? 0, minutes: rwMinutes, top: groupRewatches([...rwMap.values()], 40).map(({ collection: _c, ...x }) => x) };
 
     const nowY = new Date().getUTCFullYear();
     const firsts = [firstEp.data?.[0]?.watched_at, firstMv.data?.[0]?.watched_at].filter(Boolean) as string[];
@@ -109,8 +109,8 @@ export const getBento = createServerFn({ method: "POST" })
       const k = v.watched_at.slice(0, 10); const dd = days.get(k) ?? { minutes: 0, episodes: 0 }; dd.minutes += m; days.set(k, dd);
     }
 
-    const topShowIds = [...show.entries()].sort((a, b) => b[1].minutes - a[1].minutes || b[1].count - a[1].count).slice(0, 5);
-    const topMovieIds = [...movie.entries()].sort((a, b) => b[1].count - a[1].count || b[1].minutes - a[1].minutes).slice(0, 5);
+    const topShowIds = [...show.entries()].sort((a, b) => b[1].minutes - a[1].minutes || b[1].count - a[1].count).slice(0, 10);
+    const topMovieIds = [...movie.entries()].sort((a, b) => b[1].count - a[1].count || b[1].minutes - a[1].minutes).slice(0, 10);
 
     // metadata for genres + posters
     type Meta = { media_type: string; tmdb_id: number; title: string | null; poster_path: string | null; backdrop_path: string | null; genre_ids: number[] };
@@ -152,7 +152,7 @@ export const getBento = createServerFn({ method: "POST" })
       year: data.year, years, totalMinutes: total, episodes: eps.length, movies: mvs.length, showsCount: show.size,
       topShows: topShowIds.map(([id, v]) => mk("tv", id, v)),
       topMovies: topMovieIds.map(([id, v]) => mk("movie", id, v)),
-      topGenres: [...genre.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, minutes]) => ({ name, minutes })),
+      topGenres: [...genre.entries()].sort((a, b) => b[1] - a[1]).slice(0, 7).map(([name, minutes]) => ({ name, minutes })),
       topMonth: maxMonth > 0 ? { month: months.indexOf(maxMonth), minutes: maxMonth } : null,
       excludedBulk, rewatches,
       topDay: topDayE ? { date: topDayE[0], ...topDayE[1] } : null,
