@@ -22,3 +22,5 @@
 - Bento calendars present the existing filtered daily history through pure calendar helpers; rewatch durations aggregate with their grouped collection. Why: presentation stays consistent with recap totals without extra history queries.
 - Bento release availability uses one pure helper in the picker, entry cards, default edition and server validation, with UTC boundaries. Why: unavailable editions cannot be selected or requested directly.
 - Personal score icons and the Bento mascot share `OnigiriMark`, with monochrome full/half/empty states for scores. Why: the same silhouette stays recognizable across the app without changing rating values.
+
+- Public pages (/welcome, /auth) use `useRedirectWhenSignedIn` to enter the app once a session exists. Why: after the Google round-trip the guard can run before the session is stored and park the user on the landing.

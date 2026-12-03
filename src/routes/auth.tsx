@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import logoUrl from "@/assets/onigiri-logo.svg";
+import { rememberAfterLogin, useRedirectWhenSignedIn } from "@/hooks/use-redirect-when-signed-in";
 import { checkNameSafety, nameSafetyMessage } from "@/lib/profanity";
 
 export const Route = createFileRoute("/auth")({
@@ -27,12 +28,14 @@ function AuthPage() {
   const search = useSearch({ from: "/auth" }) as { redirect?: string };
 
   const redirectTo = search.redirect || "/";
+  useRedirectWhenSignedIn(redirectTo);
 
   const handleGoogle = async () => {
     setError("");
     setMessage("");
     setLoading(true);
     try {
+      rememberAfterLogin(redirectTo);
       const result = await lovable.auth.signInWithOAuth("google", {
         redirect_uri: window.location.origin,
       });

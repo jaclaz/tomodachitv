@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useRedirectWhenSignedIn } from "@/hooks/use-redirect-when-signed-in";
 import {
   BarChart3,
   CalendarDays,
@@ -167,6 +168,7 @@ const FEATURES = [
 const SOURCES = ["TV Time", "Netflix", "Tomodachi backup"];
 
 function Landing() {
+  useRedirectWhenSignedIn();
   const showcase = useShowcase();
 
   return (

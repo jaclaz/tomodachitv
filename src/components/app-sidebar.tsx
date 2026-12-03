@@ -106,7 +106,7 @@ export function SidebarPanel({ onNavigate }: { onNavigate?: () => void }) {
           )}
         </nav>
         <div className="pb-4">
-          <BentoCard compact onNavigate={onNavigate} />
+          <BentoCard onNavigate={onNavigate} />
         </div>
       </ScrollArea>
 
