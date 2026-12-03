@@ -16,3 +16,4 @@
 - Recommendation threads/participants are created only server-side with the admin client after checking recipients follow or are followed by the sender; clients may only read their threads (via `user_thread_ids()`), post messages and update their own read state. Why: participant lists can't be forged from the browser.
 - Ratings are 0–5 in half steps, normalized by `normalizeRating` in `src/lib/rating.ts`; `null` means unrated. Why: 0 is a real score.
 - Tomodachi chats group recommendation threads by participant set via `groupConversations` (`src/lib/conversations.ts`). Why: one chat per person/group, with each shared title as its own thread.
+- Group chat name/photo live in `chat_groups` keyed by the full sorted participant list (same as thread `participant_key`); any member may edit. Why: settings are shared by the whole chat, not owned by one user.

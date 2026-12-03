@@ -14,6 +14,31 @@ export type Database = {
   }
   public: {
     Tables: {
+      chat_groups: {
+        Row: {
+          avatar_url: string | null
+          name: string | null
+          participant_key: string
+          updated_at: string
+          updated_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_url?: string | null
+          name?: string | null
+          participant_key: string
+          updated_at?: string
+          updated_by: string
+        }
+        Update: {
+          avatar_url?: string | null
+          name?: string | null
+          participant_key?: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: []
+      }
       dropped_shows: {
         Row: {
           dropped_at: string

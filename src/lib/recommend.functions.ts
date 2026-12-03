@@ -405,3 +405,42 @@ export const getFriendsTitleStatus = createServerFn({ method: "POST" })
     }
     return out;
   });
+
+export interface ChatGroupInfo {
+  participant_key: string;
+  name: string | null;
+  avatar_url: string | null;
+}
+
+export const getChatGroups = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<ChatGroupInfo[]> => {
+    const { data } = await context.supabase.from("chat_groups").select("participant_key, name, avatar_url");
+    return (data ?? []) as ChatGroupInfo[];
+  });
+
+export const updateChatGroup = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z
+      .object({
+        participant_key: z.string().min(1).max(2000),
+        name: z.string().trim().max(60).nullable().optional(),
+        avatar_url: z.string().url().max(2000).nullable().optional(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ context, data }) => {
+    const ids = data.participant_key.split(",");
+    if (!ids.includes(context.userId) || ids.length < 3) throw new Error("Not a group chat you're in");
+    if (data.avatar_url) {
+      const base = process.env.SUPABASE_URL;
+      if (!base || !data.avatar_url.startsWith(`${base}/storage/v1/`)) throw new Error("Invalid image URL");
+    }
+    const row: Record<string, unknown> = { participant_key: data.participant_key, updated_by: context.userId, updated_at: new Date().toISOString() };
+    if (data.name !== undefined) row.name = data.name || null;
+    if (data.avatar_url !== undefined) row.avatar_url = data.avatar_url;
+    const { error } = await context.supabase.from("chat_groups").upsert(row as never, { onConflict: "participant_key" });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });

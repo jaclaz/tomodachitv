@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { getFrequentFriends, listMyThreads } from "@/lib/recommend.functions";
+import { getChatGroups, getFrequentFriends, listMyThreads } from "@/lib/recommend.functions";
+import { ChatGroupSettings } from "@/components/chat-group-settings";
 import { groupConversations } from "@/lib/conversations";
 import { ThreadChat, participantNames } from "@/components/recommendation-chat";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -239,12 +240,18 @@ function Recommendations() {
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [activeThread, setActiveThread] = useState<string | null>(null);
   const conversations = groupConversations(threads);
+  const { data: groupInfo = [] } = useQuery({ queryKey: ["chat-groups"], queryFn: () => getChatGroups() });
+  const me = threads[0]?.me ?? "";
+  const fullKey = (key: string) => [...key.split(","), me].sort().join(",");
+  const infoFor = (key: string) => groupInfo.find((g) => g.participant_key === fullKey(key));
+  const titleFor = (c: { key: string; people: Parameters<typeof participantNames>[0] }) =>
+    (c.people.length > 1 ? infoFor(c.key)?.name : null) ?? participantNames(c.people);
   const open = conversations.find((c) => c.key === openKey) ?? null;
   if (isLoading || conversations.length === 0) return null;
   const current = open ? (open.threads.find((t) => t.id === activeThread) ?? open.threads[0]) : null;
 
   return (
-    <section className="space-y-3">
+    <section className="max-w-xl space-y-3">
       <div className="flex items-center gap-2">
         <MessageCircle className="h-4 w-4 text-muted-foreground" />
         <h2 className="font-display text-lg font-semibold">Chats</h2>
@@ -265,13 +272,13 @@ function Recommendations() {
                 className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border bg-surface p-3 text-left transition-colors hover:bg-card"
               >
                 <Avatar className="h-11 w-11 overflow-hidden rounded-full">
-                  <AvatarImage src={c.people.length === 1 ? (first?.avatar_url ?? undefined) : undefined} className="rounded-full object-cover" />
+                  <AvatarImage src={(c.people.length === 1 ? first?.avatar_url : infoFor(c.key)?.avatar_url) ?? undefined} className="rounded-full object-cover" />
                   <AvatarFallback className="rounded-full">
                     {c.people.length > 1 ? <Users className="h-4 w-4" /> : (first?.display_name ?? first?.username ?? "?").slice(0, 2).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold">{participantNames(c.people)}</p>
+                  <p className="truncate text-sm font-semibold">{titleFor(c)}</p>
                   <p className="truncate text-xs text-muted-foreground">
                     {latest.title}
                     {latest.last_message ? ` · ${latest.last_message.body}` : ""}
@@ -289,12 +296,31 @@ function Recommendations() {
         })}
       </ul>
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpenKey(null)}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="sm:max-w-md">
           {open && current && (
             <>
               <DialogHeader>
-                <DialogTitle>{participantNames(open.people)}</DialogTitle>
-                <DialogDescription>Titles you shared with each other</DialogDescription>
+                <DialogTitle className="flex items-center gap-2">
+                  {open.people.length > 1 && (
+                    <Avatar className="h-8 w-8 overflow-hidden rounded-full">
+                      <AvatarImage src={infoFor(open.key)?.avatar_url ?? undefined} className="rounded-full object-cover" />
+                      <AvatarFallback className="rounded-full"><Users className="h-4 w-4" /></AvatarFallback>
+                    </Avatar>
+                  )}
+                  <span className="truncate">{titleFor(open)}</span>
+                </DialogTitle>
+                <DialogDescription>
+                  {open.people.length > 1 ? `With ${participantNames(open.people)}` : "Titles you shared with each other"}
+                </DialogDescription>
+                {open.people.length > 1 && (
+                  <ChatGroupSettings
+                    key={open.key}
+                    participantKey={fullKey(open.key)}
+                    me={me}
+                    currentName={infoFor(open.key)?.name ?? null}
+                    fallbackName={participantNames(open.people)}
+                  />
+                )}
               </DialogHeader>
               <ul className="flex gap-2 overflow-x-auto pb-1" aria-label="Shared titles">
                 {open.threads.map((t) => {
