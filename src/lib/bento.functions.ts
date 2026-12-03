@@ -13,7 +13,7 @@ export interface BentoData {
   showsCount: number;
   topShows: BentoTitle[];
   topMovies: BentoTitle[];
-  topGenres: { name: string; minutes: number }[];
+  topGenres: { name: string; minutes: number; titles: number }[];
   topMonth: { month: number; minutes: number } | null;
   topDay: { date: string; minutes: number; episodes: number } | null;
   excludedBulk: number;
@@ -133,9 +133,10 @@ export const getBento = createServerFn({ method: "POST" })
     }
 
     const genre = new Map<string, number>();
+    const genreTitles = new Map<string, number>();
     const addGenres = (type: string, id: number, minutes: number) => {
       for (const g of meta.get(`${type}:${id}`)?.genre_ids ?? []) {
-        const n = TMDB_GENRES[g]; if (n) genre.set(n, (genre.get(n) ?? 0) + minutes);
+        const n = TMDB_GENRES[g]; if (n) { genre.set(n, (genre.get(n) ?? 0) + minutes); genreTitles.set(n, (genreTitles.get(n) ?? 0) + 1); }
       }
     };
     show.forEach((v, id) => addGenres("tv", id, v.minutes));
@@ -152,7 +153,7 @@ export const getBento = createServerFn({ method: "POST" })
       year: data.year, years, totalMinutes: total, episodes: eps.length, movies: mvs.length, showsCount: show.size,
       topShows: topShowIds.map(([id, v]) => mk("tv", id, v)),
       topMovies: topMovieIds.map(([id, v]) => mk("movie", id, v)),
-      topGenres: [...genre.entries()].sort((a, b) => b[1] - a[1]).slice(0, 7).map(([name, minutes]) => ({ name, minutes })),
+      topGenres: [...genre.entries()].sort((a, b) => b[1] - a[1]).slice(0, 7).map(([name, minutes]) => ({ name, minutes, titles: genreTitles.get(name) ?? 0 })),
       topMonth: maxMonth > 0 ? { month: months.indexOf(maxMonth), minutes: maxMonth } : null,
       excludedBulk, rewatches,
       topDay: topDayE ? { date: topDayE[0], ...topDayE[1] } : null,

@@ -59,8 +59,7 @@ export function BentoCell({
     >
       {poster && (
         <>
-          <img src={poster} alt="" aria-hidden="true" decoding="async" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-xl" />
-          <img src={poster} alt="" decoding="async" className="absolute inset-0 h-full w-full object-contain" />
+          <img src={poster} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
           <span className="absolute inset-0 bg-linear-to-t from-bento-ink/95 via-bento-ink/20 to-bento-ink/40" />
         </>
       )}

@@ -56,22 +56,45 @@ function Headline({ kicker, title }: { kicker: string; title: string }) {
   );
 }
 
-function TitleCell({ item, rank, span, meta }: { item: BentoTitle; rank: number; span: "2x3" | "2x2" | "4x2"; meta: string }) {
+type PosterItem = { key: string | number; title: string; poster_path: string | null; meta: string };
+
+/** #1 spans 2x2, #2–#5 are 1x1; every tile is 2:3 so covers fill it with no empty space. */
+function PosterWall({ items }: { items: PosterItem[] }) {
   return (
-    <BentoCell span={span} hero poster={poster(item.poster_path, "w780")}>
-      <Rank n={rank} className="text-6xl text-bento-tamago" />
-      <div className="min-w-0">
-        <p className="line-clamp-2 text-base font-bold leading-tight">{item.title}</p>
-        <p className="text-xs opacity-80">{meta}</p>
-      </div>
-    </BentoCell>
+    <div className="grid shrink-0 grid-cols-4 gap-(--bento-gutter)">
+      {items.slice(0, 5).map((x, k) => (
+        <div key={x.key} className={`bento-cell relative aspect-[2/3] overflow-hidden bg-bento-ink-2 ${k === 0 ? "col-span-2 row-span-2 rounded-[28px]" : "rounded-[16px]"}`} style={{ "--i": k } as CSSProperties}>
+          {x.poster_path && <img src={poster(x.poster_path, k === 0 ? "w780" : "w342") ?? undefined} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover" />}
+          <div className="absolute inset-0 bg-linear-to-t from-bento-ink/95 via-transparent to-transparent" />
+          <div className={`absolute inset-x-0 bottom-0 flex flex-col [text-shadow:0_1px_8px_var(--bento-ink)] ${k === 0 ? "p-4" : "p-2"}`}>
+            <Rank n={k + 1} className={`text-bento-tamago ${k === 0 ? "text-5xl" : "text-xl"}`} />
+            <p className={`line-clamp-2 font-bold leading-tight ${k === 0 ? "text-sm" : "text-[10px]"}`}>{x.title}</p>
+            {k === 0 && <p className="text-[11px] opacity-80">{x.meta}</p>}
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 
-function RankList({ items, start, metaOf, kicker, tone = "surface", span = "2x3", rankTone = "text-bento-salmon" }: { items: { key: string | number; title: string; poster_path?: string | null }[]; start: number; metaOf: (i: number) => string; kicker?: string; tone?: "surface" | "nori"; span?: "2x3" | "2x2" | "4x1" | "4x2"; rankTone?: string }) {
+function TopBlock({ items }: { items: PosterItem[] }) {
+  const rest = items.slice(5);
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-(--bento-gutter)">
+      <PosterWall items={items} />
+      {rest.length > 0 && (
+        <BentoGrid>
+          <RankList items={rest} start={6} metaOf={(k) => rest[k].meta} span="4x1" columns />
+        </BentoGrid>
+      )}
+    </div>
+  );
+}
+
+function RankList({ items, start, metaOf, kicker, tone = "surface", span = "2x3", rankTone = "text-bento-salmon", columns }: { columns?: boolean; items: { key: string | number; title: string; poster_path?: string | null }[]; start: number; metaOf: (i: number) => string; kicker?: string; tone?: "surface" | "nori"; span?: "2x3" | "2x2" | "4x1" | "4x2"; rankTone?: string }) {
   return (
     <BentoCell span={span} tone={tone} kicker={kicker} className="justify-start gap-2">
-      <ol className="flex min-h-0 flex-1 flex-col justify-around gap-1">
+      <ol className={columns ? "grid min-h-0 flex-1 grid-cols-1 content-around gap-x-4 gap-y-1 @[24rem]:grid-cols-2" : "flex min-h-0 flex-1 flex-col justify-around gap-1"}>
         {items.map((x, k) => (
           <li key={x.key} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5">
             <Rank n={start + k} className={`w-8 text-2xl ${rankTone}`} />
@@ -86,18 +109,8 @@ function RankList({ items, start, metaOf, kicker, tone = "surface", span = "2x3"
   );
 }
 
-function TopTitles({ items, metaOf, label, total }: { items: BentoTitle[]; metaOf: (x: BentoTitle) => string; label: string; total: string }) {
-  const [a, ...rest] = items;
-  const list = rest.map((x) => ({ key: x.tmdb_id, title: x.title }));
-  return (
-    <BentoGrid>
-      {a && <TitleCell item={a} rank={1} span="2x3" meta={metaOf(a)} />}
-      {list.length > 0 && <RankList items={list} start={2} metaOf={(k) => metaOf(rest[k])} span="2x3" />}
-      <BentoCell span="4x1" tone="plum" kicker={label}>
-        <p className="font-bento text-4xl leading-[.9]">{total}</p>
-      </BentoCell>
-    </BentoGrid>
-  );
+function TopTitles({ items, metaOf }: { items: BentoTitle[]; metaOf: (x: BentoTitle) => string }) {
+  return <TopBlock items={items.map((x) => ({ key: x.tmdb_id, title: x.title, poster_path: x.poster_path, meta: metaOf(x) }))} />;
 }
 
 function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
@@ -141,7 +154,7 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
   s.push({ key: "time", content: (
     <BentoGrid>
       <StatCell hero span="2x2" tone="tamago" kicker="Time spent" value={Math.round(t.hours)} unit="hrs" />
-      <BentoCell span="1x2" poster={poster(d.topShows[0]?.poster_path ?? d.topMovies[0]?.poster_path)} kicker="#1" />
+      <StatCell span="1x2" tone="salmon" kicker="Eps" value={d.episodes} index={1} />
       <StatCell span="1x1" tone="plum" kicker="Rewatch" value={d.rewatches.count} index={2} />
       <OnigiriCell />
       <StatCell span="2x1" kicker="Days" value={Math.round(t.days)} label="of non-stop screen" index={4} />
@@ -179,13 +192,13 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
   if (d.topShows.length) s.push({ key: "shows", content: (
     <>
       <Headline kicker={`${fmt(d.episodes)} episodes · ${d.showsCount} shows`} title={`Top ${d.topShows.length} shows`} />
-      <TopTitles items={d.topShows} label="Episodes this year" total={fmt(d.episodes)} metaOf={(x) => `${x.count} eps · ${Math.round(x.minutes / 60)}h`} />
+      <TopTitles items={d.topShows} metaOf={(x) => `${x.count} eps · ${Math.round(x.minutes / 60)}h`} />
     </>
   ) });
   if (d.topMovies.length) s.push({ key: "movies", content: (
     <>
       <Headline kicker={`${fmt(d.movies)} movies watched`} title={`Top ${d.topMovies.length} movies`} />
-      <TopTitles items={d.topMovies} label="Movies this year" total={fmt(d.movies)} metaOf={(x) => (x.count > 1 ? `${x.count}× watched` : `${x.minutes} min`)} />
+      <TopTitles items={d.topMovies} metaOf={(x) => (x.count > 1 ? `${x.count}× watched` : `${x.minutes} min`)} />
     </>
   ) });
 
@@ -197,11 +210,12 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
         <BentoGrid>
           <BentoCell span="4x2" hero tone="salmon" kicker="#1 genre">
             <p className="font-bento uppercase leading-[.85]" style={{ fontSize: "clamp(2.5rem, 16cqw, 6rem)" }}>{d.topGenres[0].name}</p>
-            <p className="text-sm font-semibold">{fmt(Math.round(d.topGenres[0].minutes / 60))} hours</p>
+            <p className="text-sm font-semibold">{fmt(d.topGenres[0].titles)} titles · {fmt(Math.round(d.topGenres[0].minutes / 60))} hours</p>
           </BentoCell>
           {d.topGenres.slice(1).map((g, i) => (
             <BentoCell key={g.name} span={i === d.topGenres.length - 2 && i % 2 === 0 ? "4x1" : "2x1"} tone={i % 2 ? "nori" : "surface"}>
               <div className="flex items-baseline gap-2"><Rank n={i + 2} className="text-2xl text-bento-salmon" /><span className="truncate text-sm font-bold">{g.name}</span></div>
+              <p className="text-[11px] opacity-70">{fmt(g.titles)} titles · {fmt(Math.round(g.minutes / 60))}h</p>
               <div className="bento-chopstick" style={{ "--p": g.minutes / max, "--accent": "var(--bento-salmon)" } as CSSProperties} />
             </BentoCell>
           ))}
@@ -211,24 +225,14 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
   }
 
   const rwSlide = (key: string, title: string, kicker: string, list: BentoData["rewatches"]["top"]) => {
-    const [top, ...rest] = list.slice(0, 10);
-    if (!top) return;
+    if (!list.length) return;
     const times = list.reduce((n, r) => n + r.times, 0);
     const label = (r: BentoData["rewatches"]["top"][number]) => (r.season_number != null ? `${r.title} · S${r.season_number}` : r.title);
     const meta = (r: BentoData["rewatches"]["top"][number]) => `${r.times}× again${r.parts > 1 ? ` · ${r.parts} films` : ""}`;
     s.push({ key, content: (
       <>
-        <Headline kicker={kicker} title={title} />
-        <BentoGrid>
-          <BentoCell span="2x3" hero poster={poster(top.poster_path, "w780")}>
-            <Rank n={1} className="text-6xl text-bento-tamago" />
-            <div><p className="line-clamp-2 text-base font-bold leading-tight">{label(top)}</p><p className="text-xs opacity-80">{meta(top)}</p></div>
-          </BentoCell>
-          <StatCell span="2x1" tone="plum" kicker="Rewatches" value={times} unit="×" />
-          {rest.length > 0 ? (
-            <RankList items={rest.map((r) => ({ key: r.key, title: label(r) }))} start={2} metaOf={(k) => meta(rest[k])} span="2x2" />
-          ) : <BentoCell span="2x2" tone="nori" className="items-center justify-center"><Onigiri className="h-24 w-24" /></BentoCell>}
-        </BentoGrid>
+        <Headline kicker={`${kicker} · ${times}×`} title={title} />
+        <TopBlock items={list.slice(0, 10).map((r) => ({ key: r.key, title: label(r), poster_path: r.poster_path, meta: meta(r) }))} />
       </>
     ) });
   };
@@ -291,13 +295,14 @@ function Summary({ d, hours }: { d: BentoData; hours: number }) {
   const name = me?.display_name ?? me?.username ?? "";
   return (
     <BentoGrid>
-      <BentoCell span="2x2" hero tone="salmon" kicker={`My ${d.year} bento`} className="items-start">
+      <BentoCell span="4x1" hero tone="salmon" className="flex-row items-center justify-start gap-3">
         {me?.avatar_url ? (
-          <img src={me.avatar_url} alt="" className="aspect-square w-1/2 rounded-full border-2 border-bento-ink object-cover" />
+          <img src={me.avatar_url} alt="" className="h-12 w-12 shrink-0 rounded-full border-2 border-bento-ink object-cover" />
         ) : (
-          <span className="flex aspect-square w-1/2 items-center justify-center rounded-full bg-bento-ink font-bento text-3xl text-bento-cream">{name.slice(0, 1).toUpperCase()}</span>
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-bento-ink font-bento text-3xl text-bento-cream">{name.slice(0, 1).toUpperCase()}</span>
         )}
         <div className="min-w-0 max-w-full">
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] opacity-70">My {d.year} bento</p>
           <p className="truncate font-bento text-2xl uppercase leading-[.9]">{name}</p>
           <p className="truncate text-xs font-semibold">@{me?.username}</p>
         </div>
@@ -368,7 +373,7 @@ function Stories({ data, onClose, onYear }: { data: BentoData; onClose: () => vo
         </div>
         <button aria-label="Previous" className="absolute inset-y-0 left-0 z-10 w-1/3 cursor-default" onClick={prev} />
         <button aria-label="Next" className="absolute inset-y-0 right-0 z-10 w-2/3 cursor-default" onClick={next} />
-        <div key={slide.key} className="pointer-events-none relative z-0 flex h-full flex-col overflow-hidden px-3 pb-4 pt-16 sm:px-4 [&_button]:pointer-events-auto">
+        <div key={slide.key} className="pointer-events-none relative z-20 flex h-full flex-col overflow-hidden px-3 pb-4 pt-16 sm:px-4 [&_button]:pointer-events-auto">
           {slide.content}
         </div>
       </div>
