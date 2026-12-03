@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { Repeat2 } from "lucide-react";
 import { Onigiri } from "@/components/bento-grid";
 import { latestBentoYear } from "@/lib/bento-calendar";
 
@@ -20,8 +21,8 @@ export function BentoCard({ compact = false, onNavigate }: { compact?: boolean; 
       </div>
       {!compact && (
         <>
-          <div className="bento-rice hidden items-end sm:flex rounded-[20px] bg-bento-salmon p-4 text-bento-ink">
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em]">Rewatches</p>
+          <div className="bento-rice hidden flex-col justify-between sm:flex rounded-[20px] bg-bento-salmon p-4 text-bento-ink">
+            <Repeat2 className="h-7 w-7" aria-hidden /><p className="text-[11px] font-bold uppercase tracking-[0.18em]">Rewatches</p>
           </div>
           <div className="col-span-2 flex items-center justify-between rounded-[20px] bg-bento-cream px-5 py-3.5 text-bento-ink">
             <span className="text-sm font-semibold">Open your bento</span>
