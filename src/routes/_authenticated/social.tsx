@@ -35,6 +35,8 @@ function TomodachiPage() {
 
       <FindFriends />
 
+      <FrequentFriends />
+
       <Recommendations />
 
       <ActivityFeed />
@@ -67,8 +69,6 @@ function FindFriends() {
           className="border-border bg-background pl-10"
         />
       </div>
-
-      <FrequentFriends />
 
       {!showResults ? (
         <p className="text-xs text-muted-foreground">Type at least 2 characters to search.</p>
@@ -214,11 +214,11 @@ function FrequentFriends() {
           <Link
             to="/u/$username"
             params={{ username: f.username }}
-            className="flex w-16 flex-col items-center gap-1 rounded-lg p-1 hover:bg-background"
+            className="flex w-16 flex-col items-center gap-1 rounded-lg p-1 hover:bg-surface"
           >
-            <Avatar className="h-12 w-12 ring-2 ring-border">
-              <AvatarImage src={f.avatar_url ?? undefined} />
-              <AvatarFallback>{(f.display_name ?? f.username).slice(0, 2).toUpperCase()}</AvatarFallback>
+            <Avatar className="h-12 w-12 overflow-hidden rounded-full ring-2 ring-border">
+              <AvatarImage src={f.avatar_url ?? undefined} className="rounded-full object-cover" />
+              <AvatarFallback className="rounded-full">{(f.display_name ?? f.username).slice(0, 2).toUpperCase()}</AvatarFallback>
             </Avatar>
             <span className="w-full truncate text-center text-[11px] text-muted-foreground">
               {f.display_name ?? f.username}
