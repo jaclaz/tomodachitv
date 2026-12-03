@@ -11,7 +11,8 @@
 
 - Trending is computed from `trend_events` (filled by DB triggers on library actions, tagged with the user profile country) via `get_trending_scores`; TMDB regional discover is only a fallback when local data is thin. Why: TMDB trending endpoints are global and ignore country.
 - Recommendations use the weighted hybrid score in `recommendations.server.ts` (`recommendationScore`); co-watch peers come from the `get_cowatch_scores` RPC. Why: one tested scoring function keeps weights consistent.
-- Profile content reads use authenticated RLS against named profiles, independently of follow relationships; writes remain owner-only and private lists retain their visibility policies. Why: profile browsing and following for activity updates are separate capabilities.
+- Profile content reads go through `can_view_profile(owner)` RLS: owner, or `profiles.visibility = 'everyone'`, or the owner follows the viewer; never based on the viewer following. Writes remain owner-only. Why: visibility is the owner's choice, following is only for updates.
 - Friend activity grouping is a pure presentation helper with range tests; profile and title links are separate siblings. Why: episode bursts stay compact without nested links or changes to underlying watch records.
 - Recommendation threads/participants are created only server-side with the admin client after checking recipients follow or are followed by the sender; clients may only read their threads (via `user_thread_ids()`), post messages and update their own read state. Why: participant lists can't be forged from the browser.
 - Ratings are 0–5 in half steps, normalized by `normalizeRating` in `src/lib/rating.ts`; `null` means unrated. Why: 0 is a real score.
+- Tomodachi chats group recommendation threads by participant set via `groupConversations` (`src/lib/conversations.ts`). Why: one chat per person/group, with each shared title as its own thread.

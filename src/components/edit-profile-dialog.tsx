@@ -20,6 +20,7 @@ interface EditProfileDialogProps {
   onOpenChange: (open: boolean) => void;
   currentDisplayName: string | null;
   currentUsername: string;
+  currentVisibility?: "everyone" | "friends";
 }
 
 export function EditProfileDialog({
@@ -27,14 +28,17 @@ export function EditProfileDialog({
   onOpenChange,
   currentDisplayName,
   currentUsername,
+  currentVisibility = "everyone",
 }: EditProfileDialogProps) {
+  const [visibility, setVisibility] = useState(currentVisibility);
   const queryClient = useQueryClient();
   const [displayName, setDisplayName] = useState(currentDisplayName ?? "");
   const [username, setUsername] = useState(currentUsername);
 
   const mutation = useMutation({
     mutationFn: () => {
-      const payload: { display_name?: string; username?: string } = {};
+      const payload: { display_name?: string; username?: string; visibility?: "everyone" | "friends" } = {};
+      if (visibility !== currentVisibility) payload.visibility = visibility;
       const trimmedName = displayName.trim();
       if (trimmedName && trimmedName !== (currentDisplayName ?? "")) {
         payload.display_name = trimmedName.slice(0, 60);
@@ -65,7 +69,7 @@ export function EditProfileDialog({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>Edit profile</DialogTitle>
-          <DialogDescription>Update your display name and user tag.</DialogDescription>
+          <DialogDescription>Update your display name, user tag and who can see your profile.</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
           <div className="space-y-1.5">
@@ -99,6 +103,28 @@ export function EditProfileDialog({
             </div>
             <p className="text-xs text-muted-foreground">
               Only lowercase letters, numbers and underscores. Must be unique.
+            </p>
+          </div>
+          <div className="space-y-1.5">
+            <Label>Profile visible to</Label>
+            <div role="radiogroup" className="grid grid-cols-2 gap-2">
+              {(["everyone", "friends"] as const).map((v) => (
+                <Button
+                  key={v}
+                  type="button"
+                  role="radio"
+                  aria-checked={visibility === v}
+                  variant={visibility === v ? "secondary" : "outline"}
+                  onClick={() => setVisibility(v)}
+                >
+                  {v === "everyone" ? "Everyone" : "Friends only"}
+                </Button>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {visibility === "friends"
+                ? "Only people you follow can see what you watch. Others still see your name and can follow you."
+                : "Anyone signed in can see what you watch."}
             </p>
           </div>
         </div>

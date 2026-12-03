@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { getFrequentFriends, listMyThreads } from "@/lib/recommend.functions";
+import { groupConversations } from "@/lib/conversations";
 import { ThreadChat, participantNames } from "@/components/recommendation-chat";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -235,46 +236,50 @@ function Recommendations() {
     queryKey: ["rec-threads", "mine"],
     queryFn: () => listMyThreads(),
   });
-  const [openId, setOpenId] = useState<string | null>(null);
-  const open = threads.find((t) => t.id === openId) ?? null;
-  if (isLoading || threads.length === 0) return null;
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const [activeThread, setActiveThread] = useState<string | null>(null);
+  const conversations = groupConversations(threads);
+  const open = conversations.find((c) => c.key === openKey) ?? null;
+  if (isLoading || conversations.length === 0) return null;
+  const current = open ? (open.threads.find((t) => t.id === activeThread) ?? open.threads[0]) : null;
 
   return (
     <section className="space-y-3">
       <div className="flex items-center gap-2">
         <MessageCircle className="h-4 w-4 text-muted-foreground" />
-        <h2 className="font-display text-lg font-semibold">Recommendations</h2>
+        <h2 className="font-display text-lg font-semibold">Chats</h2>
       </div>
       <ul className="space-y-2">
-        {threads.map((t) => {
-          const sender = t.created_by === t.me ? null : t.participants.find((p) => p.id === t.created_by);
+        {conversations.map((c) => {
+          const latest = c.threads[0];
+          const first = c.people[0];
+          const unread = c.threads.reduce((n, t) => n + t.unread, 0);
           return (
-            <li key={t.id}>
+            <li key={c.key}>
               <button
                 type="button"
-                onClick={() => setOpenId(t.id)}
+                onClick={() => {
+                  setOpenKey(c.key);
+                  setActiveThread(null);
+                }}
                 className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border bg-surface p-3 text-left transition-colors hover:bg-card"
               >
-                <div className="h-14 w-10 overflow-hidden rounded-md bg-muted">
-                  {t.poster_path && (
-                    <img decoding="async" src={posterUrl(t.poster_path)} alt="" loading="lazy" className="h-full w-full object-cover" />
-                  )}
-                </div>
+                <Avatar className="h-11 w-11 overflow-hidden rounded-full">
+                  <AvatarImage src={c.people.length === 1 ? (first?.avatar_url ?? undefined) : undefined} className="rounded-full object-cover" />
+                  <AvatarFallback className="rounded-full">
+                    {c.people.length > 1 ? <Users className="h-4 w-4" /> : (first?.display_name ?? first?.username ?? "?").slice(0, 2).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
                 <div className="min-w-0">
-                  <p className="truncate text-sm">
-                    <span className="font-semibold text-foreground">
-                      {sender ? (sender.display_name ?? sender.username) : "You"}
-                    </span>{" "}
-                    <span className="text-muted-foreground">recommended</span>{" "}
-                    <span className="font-medium">{t.title}</span>
-                  </p>
+                  <p className="truncate text-sm font-semibold">{participantNames(c.people)}</p>
                   <p className="truncate text-xs text-muted-foreground">
-                    with {participantNames(t.participants)}
-                    {t.last_message ? ` · ${t.last_message.body}` : ""}
+                    {latest.title}
+                    {latest.last_message ? ` · ${latest.last_message.body}` : ""}
+                    {c.threads.length > 1 ? ` · ${c.threads.length} titles` : ""}
                   </p>
                 </div>
-                {t.unread > 0 ? (
-                  <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">{t.unread}</span>
+                {unread > 0 ? (
+                  <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">{unread}</span>
                 ) : (
                   <span />
                 )}
@@ -283,23 +288,49 @@ function Recommendations() {
           );
         })}
       </ul>
-      <Dialog open={!!open} onOpenChange={(o) => !o && setOpenId(null)}>
+      <Dialog open={!!open} onOpenChange={(o) => !o && setOpenKey(null)}>
         <DialogContent className="sm:max-w-lg">
-          {open && (
+          {open && current && (
             <>
               <DialogHeader>
-                <DialogTitle>
-                  <Link
-                    to={open.media_type === "movie" ? "/movie/$id" : "/serie/$id"}
-                    params={{ id: String(open.tmdb_id) }}
-                    className="hover:underline"
-                  >
-                    {open.title}
-                  </Link>
-                </DialogTitle>
-                <DialogDescription>With {participantNames(open.participants)}</DialogDescription>
+                <DialogTitle>{participantNames(open.people)}</DialogTitle>
+                <DialogDescription>Titles you shared with each other</DialogDescription>
               </DialogHeader>
-              <ThreadChat thread={open} />
+              <ul className="flex gap-2 overflow-x-auto pb-1" aria-label="Shared titles">
+                {open.threads.map((t) => {
+                  const from = t.created_by === t.me ? "You" : (open.people.find((p) => p.id === t.created_by)?.display_name ?? "Them");
+                  return (
+                    <li key={t.id} className="shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setActiveThread(t.id)}
+                        aria-pressed={t.id === current.id}
+                        className={
+                          "relative flex w-20 flex-col items-center gap-1 rounded-lg p-1 text-center " +
+                          (t.id === current.id ? "bg-surface ring-2 ring-primary" : "hover:bg-surface")
+                        }
+                      >
+                        <div className="h-24 w-16 overflow-hidden rounded-md bg-muted">
+                          {t.poster_path && <img decoding="async" src={posterUrl(t.poster_path)} alt="" loading="lazy" className="h-full w-full object-cover" />}
+                        </div>
+                        <span className="w-full truncate text-[11px] font-medium">{t.title}</span>
+                        <span className="w-full truncate text-[10px] text-muted-foreground">from {from}</span>
+                        {t.unread > 0 && (
+                          <span className="absolute right-0 top-0 rounded-full bg-primary px-1.5 text-[10px] text-primary-foreground">{t.unread}</span>
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <Link
+                to={current.media_type === "movie" ? "/movie/$id" : "/serie/$id"}
+                params={{ id: String(current.tmdb_id) }}
+                className="text-sm font-semibold hover:underline"
+              >
+                {current.title} →
+              </Link>
+              <ThreadChat key={current.id} thread={current} />
             </>
           )}
         </DialogContent>

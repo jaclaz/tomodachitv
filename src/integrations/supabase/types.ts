@@ -400,6 +400,7 @@ export type Database = {
           id: string
           updated_at: string
           username: string | null
+          visibility: string
         }
         ComputedFields: never
         Insert: {
@@ -412,6 +413,7 @@ export type Database = {
           id: string
           updated_at?: string
           username?: string | null
+          visibility?: string
         }
         Update: {
           avatar_url?: string | null
@@ -423,6 +425,7 @@ export type Database = {
           id?: string
           updated_at?: string
           username?: string | null
+          visibility?: string
         }
         Relationships: []
       }
@@ -864,6 +867,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_view_profile: { Args: { _owner: string }; Returns: boolean }
       get_cowatch_scores: {
         Args: { _media_type: string }
         Returns: {

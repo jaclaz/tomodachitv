@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import {
   createFriendGroup,
   deleteFriendGroup,
+  getFriendsTitleStatus,
   getRecommendTargets,
   sendRecommendation,
 } from "@/lib/recommend.functions";
@@ -56,6 +57,12 @@ function RecommendDialog({
 
   const { data, isLoading } = useQuery({ queryKey: ["recommend-targets"], queryFn: () => fetchTargets() });
   const friends = data?.friends ?? [];
+  const fetchStatus = useServerFn(getFriendsTitleStatus);
+  const { data: status = {} } = useQuery({
+    queryKey: ["friends-title-status", media_type, tmdb_id, friends.length],
+    queryFn: () => fetchStatus({ data: { media_type, tmdb_id, user_ids: friends.map((f) => f.id) } }),
+    enabled: friends.length > 0,
+  });
   const groups = data?.groups ?? [];
 
   const filtered = useMemo(() => {
@@ -182,7 +189,14 @@ function RecommendDialog({
                       </Avatar>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium">{f.display_name ?? f.username}</span>
-                        <span className="block truncate text-xs text-muted-foreground">@{f.username}</span>
+                        <span className="block truncate text-xs text-muted-foreground">
+                          @{f.username}
+                          {status[f.id] && (
+                            <span className={cn("ml-1.5 font-medium", status[f.id] === "watched" ? "text-score" : "text-primary")}>
+                              · {status[f.id] === "watched" ? "Already watched" : status[f.id] === "watching" ? "Watching" : "In their library"}
+                            </span>
+                          )}
+                        </span>
                       </span>
                       <span
                         className={cn(
@@ -225,6 +239,17 @@ function RecommendDialog({
               maxLength={2000}
               rows={2}
             />
+
+            {[...selected].some((id) => status[id] === "watched") && (
+              <p className="rounded-lg bg-surface p-2 text-xs text-muted-foreground">
+                Heads up:{" "}
+                {friends
+                  .filter((f) => selected.has(f.id) && status[f.id] === "watched")
+                  .map((f) => f.display_name ?? f.username)
+                  .join(", ")}{" "}
+                already watched this.
+              </p>
+            )}
 
             <Button className="w-full gap-2" disabled={selected.size === 0 || sendMut.isPending} onClick={() => sendMut.mutate()}>
               <Send className="h-4 w-4" />

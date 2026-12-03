@@ -19,7 +19,7 @@ import { AvatarUpload } from "@/components/avatar-upload";
 import { BannerUpload } from "@/components/banner-upload";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { UserPlus, UserMinus, Pencil, Check, X, Loader2, Tv, Film, Star } from "lucide-react";
+import { UserPlus, UserMinus, Pencil, Check, X, Loader2, Tv, Film, Star, Lock } from "lucide-react";
 
 import { useState } from "react";
 import { toast } from "sonner";
@@ -275,6 +275,15 @@ function UserProfilePage() {
         </div>
       </div>
 
+      {!profile.can_view ? (
+        <div className="rounded-2xl border border-dashed border-border bg-surface p-10 text-center">
+          <Lock className="mx-auto h-8 w-8 text-muted-foreground" />
+          <p className="mt-3 font-semibold">This profile is visible to friends only</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            You'll see what they watch once they follow you back.
+          </p>
+        </div>
+      ) : (
       <Tabs defaultValue="watched">
         <TabsList>
           <TabsTrigger value="watched">
@@ -348,6 +357,7 @@ function UserProfilePage() {
 
         </TabsContent>
       </Tabs>
+      )}
 
 
       {/* Favorites — always for self; only if non-empty for others */}

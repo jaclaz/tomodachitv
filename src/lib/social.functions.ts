@@ -8,6 +8,7 @@ export interface PublicProfile {
   avatar_url: string | null;
   banner_url: string | null;
   bio: string | null;
+  visibility?: "everyone" | "friends";
 }
 
 export interface ProfileWithStats extends PublicProfile {
@@ -15,6 +16,8 @@ export interface ProfileWithStats extends PublicProfile {
   following_count: number;
   is_following: boolean;
   is_self: boolean;
+  /** Whether the viewer may see this profile's library and history. */
+  can_view: boolean;
 }
 
 export interface FollowUserItem extends PublicProfile {
@@ -94,12 +97,12 @@ export const getProfileByUsername = createServerFn({ method: "POST" })
   .handler(async ({ context, data }): Promise<ProfileWithStats | null> => {
     const { data: profile, error } = await context.supabase
       .from("profiles")
-      .select("id, username, display_name, avatar_url, banner_url, bio")
+      .select("id, username, display_name, avatar_url, banner_url, bio, visibility")
       .ilike("username", data.username)
       .maybeSingle();
     if (error) throw error;
     if (!profile) return null;
-    const [{ data: counts }, { data: rel }] = await Promise.all([
+    const [{ data: counts }, { data: rel }, { data: canView }] = await Promise.all([
       context.supabase.rpc("get_follow_counts", { _user_id: profile.id }),
       context.supabase
         .from("follows")
@@ -107,6 +110,7 @@ export const getProfileByUsername = createServerFn({ method: "POST" })
         .eq("follower_id", context.userId)
         .eq("following_id", profile.id)
         .maybeSingle(),
+      context.supabase.rpc("can_view_profile", { _owner: profile.id }),
     ]);
     const countRow = (counts as { followers_count: number; following_count: number }[] | null)?.[0];
     return {
@@ -115,6 +119,7 @@ export const getProfileByUsername = createServerFn({ method: "POST" })
       following_count: Number(countRow?.following_count ?? 0),
       is_following: !!rel,
       is_self: profile.id === context.userId,
+      can_view: profile.id === context.userId || canView === true,
     };
   });
 
@@ -188,9 +193,13 @@ export const updateMyProfile = createServerFn({ method: "POST" })
       bio?: string | null;
       avatar_url?: string | null;
       banner_url?: string | null;
+      visibility?: "everyone" | "friends";
     }) => input,
   )
   .handler(async ({ context, data }) => {
+    if (data.visibility !== undefined && data.visibility !== "everyone" && data.visibility !== "friends") {
+      throw new Error("Invalid visibility");
+    }
     if (data.username) {
       const clean = data.username.toLowerCase().replace(/[^a-z0-9_]/g, "");
       if (clean.length < 3) throw new Error("Username must be at least 3 characters");
@@ -226,7 +235,7 @@ export const getMyProfile = createServerFn({ method: "POST" })
   .handler(async ({ context }): Promise<PublicProfile | null> => {
     const { data, error } = await context.supabase
       .from("profiles")
-      .select("id, username, display_name, avatar_url, banner_url, bio")
+      .select("id, username, display_name, avatar_url, banner_url, bio, visibility")
       .eq("id", context.userId)
       .maybeSingle();
     if (error) throw error;

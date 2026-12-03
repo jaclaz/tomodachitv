@@ -369,3 +369,39 @@ export const getFrequentFriends = createServerFn({ method: "POST" })
     const byId = new Map(profiles.map((p) => [p.id, p]));
     return ranked.map((id) => byId.get(id)).filter(Boolean) as MiniProfile[];
   });
+
+export type FriendTitleStatus = "watched" | "watching" | "in_library";
+
+/** What each friend has done with a title. Hidden for friends-only profiles the viewer can't see (RLS). */
+export const getFriendsTitleStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({ media_type: z.enum(["movie", "tv"]), tmdb_id: z.number().int(), user_ids: z.array(z.string().uuid()).max(500) }).parse(d),
+  )
+  .handler(async ({ context, data }): Promise<Record<string, FriendTitleStatus>> => {
+    const sb = context.supabase;
+    const out: Record<string, FriendTitleStatus> = {};
+    if (data.user_ids.length === 0) return out;
+    const { data: lib } = await sb
+      .from("watchlist")
+      .select("user_id, status")
+      .eq("tmdb_id", data.tmdb_id)
+      .eq("media_type", data.media_type)
+      .in("user_id", data.user_ids);
+    for (const r of lib ?? []) {
+      out[r.user_id] = r.status === "completed" ? "watched" : r.status === "watching" ? "watching" : "in_library";
+    }
+    if (data.media_type === "movie") {
+      const { data: rows } = await sb.from("watched_movies").select("user_id").eq("tmdb_id", data.tmdb_id).in("user_id", data.user_ids);
+      for (const r of rows ?? []) out[r.user_id] = "watched";
+    } else {
+      const { data: rows } = await sb
+        .from("watched_episodes")
+        .select("user_id")
+        .eq("tmdb_id", data.tmdb_id)
+        .in("user_id", data.user_ids)
+        .limit(2000);
+      for (const r of rows ?? []) if (out[r.user_id] !== "watched") out[r.user_id] = "watching";
+    }
+    return out;
+  });

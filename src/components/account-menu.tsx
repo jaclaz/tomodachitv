@@ -240,6 +240,7 @@ export function AccountMenu({
           onOpenChange={setEditOpen}
           currentDisplayName={profile.display_name}
           currentUsername={profile.username}
+          currentVisibility={profile.visibility ?? "everyone"}
         />
       )}
     </>
