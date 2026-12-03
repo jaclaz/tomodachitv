@@ -1,3 +1,4 @@
+import { OnigiriMark } from "@/components/onigiri-mark";
 import { Children, createContext, isValidElement, useContext, useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 
@@ -116,27 +117,8 @@ export function StatCell({
   );
 }
 
-export function Onigiri({ className = "", loading = false, done = false }: { className?: string; loading?: boolean; done?: boolean }) {
-  return (
-    <svg viewBox="0 0 100 100" className={`${loading ? "bento-loading" : ""} ${className}`} aria-hidden="true">
-      <path d="M50 8 C58 8 62 14 66 21 L90 66 C96 78 90 92 76 92 L24 92 C10 92 4 78 10 66 L34 21 C38 14 42 8 50 8 Z" fill="var(--bento-cream)" />
-      <rect x="22" y="64" width="56" height="28" rx="4" fill="var(--bento-nori)" />
-      <rect className="bento-nori-fill" x="22" y="64" width="56" height="28" rx="4" fill="var(--bento-matcha)" opacity={loading ? 0.6 : 0} />
-      {done ? (
-        <>
-          <path d="M36 50 q4 -6 8 0" stroke="var(--bento-ink)" strokeWidth="3" fill="none" strokeLinecap="round" />
-          <path d="M56 50 q4 -6 8 0" stroke="var(--bento-ink)" strokeWidth="3" fill="none" strokeLinecap="round" />
-        </>
-      ) : (
-        <>
-          <circle cx="40" cy="48" r="3.5" fill="var(--bento-ink)" />
-          <circle cx="60" cy="48" r="3.5" fill="var(--bento-ink)" />
-        </>
-      )}
-      <circle cx="31" cy="56" r="3.5" fill="var(--bento-salmon)" />
-      <circle cx="69" cy="56" r="3.5" fill="var(--bento-salmon)" />
-    </svg>
-  );
+export function Onigiri(props: { className?: string; loading?: boolean; done?: boolean }) {
+  return <OnigiriMark {...props} />;
 }
 
 export function OnigiriCell({ done = false }: { done?: boolean }) {

@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { TMDB_GENRES, isBulkDay, groupRewatches, type RewatchEntry } from "./bento";
+import { bentoYears, latestBentoYear } from "./bento-calendar";
 
 export interface BentoTitle { tmdb_id: number; title: string; poster_path: string | null; backdrop_path: string | null; count: number; minutes: number }
 export interface BentoData {
@@ -17,14 +18,16 @@ export interface BentoData {
   topMonth: { month: number; minutes: number } | null;
   topDay: { date: string; minutes: number; episodes: number } | null;
   excludedBulk: number;
-  rewatches: { count: number; minutes: number; top: { key: string; tmdb_id: number; media_type: string; season_number: number | null; title: string; poster_path: string | null; times: number; parts: number }[] };
+  activity: { date: string; minutes: number }[];
+  rewatches: { count: number; minutes: number; top: { key: string; tmdb_id: number; media_type: string; season_number: number | null; title: string; poster_path: string | null; times: number; minutes: number; parts: number }[] };
 }
 
 
 export const getBento = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ year: z.number().int().min(1990).max(2100) }).parse(d))
+  .inputValidator((d) => z.object({ year: z.number().int().min(2026).max(2100) }).parse(d))
   .handler(async ({ context, data }): Promise<BentoData> => {
+    if (data.year > latestBentoYear()) throw new Error("This Bento edition is available on January 1 after the viewing year.");
     const sb = context.supabase;
     const uid = context.userId;
     const from = `${data.year}-01-01T00:00:00Z`;
@@ -68,8 +71,8 @@ export const getBento = createServerFn({ method: "POST" })
       rwMinutes += r.minutes ?? 0;
       const season = r.media_type === "tv" ? r.season_number : null;
       const k = `${r.media_type}:${r.tmdb_id}:${season ?? ""}`;
-      const v = rwMap.get(k) ?? { key: k, tmdb_id: r.tmdb_id, media_type: r.media_type, season_number: season, title: (r.title ?? "Untitled") + (season ? ` · Season ${season}` : ""), poster_path: r.poster_path, times: 0 };
-      v.times++; rwMap.set(k, v);
+      const v = rwMap.get(k) ?? { key: k, tmdb_id: r.tmdb_id, media_type: r.media_type, season_number: season, title: (r.title ?? "Untitled") + (season ? ` · Season ${season}` : ""), poster_path: r.poster_path, times: 0, minutes: 0 };
+      v.times++; v.minutes = (v.minutes ?? 0) + (r.minutes ?? 0); rwMap.set(k, v);
     }
     const movieIds = [...new Set([...rwMap.values()].filter((e) => e.media_type === "movie").map((e) => e.tmdb_id))].slice(0, 40);
     const key = process.env.TMDB_API_KEY;
@@ -83,7 +86,7 @@ export const getBento = createServerFn({ method: "POST" })
       } catch { /* ignore */ }
     }));
     for (const e of rwMap.values()) if (e.media_type === "movie") e.collection = cols.get(e.tmdb_id) ?? null;
-    const rewatches = { count: rw?.length ?? 0, minutes: rwMinutes, top: groupRewatches([...rwMap.values()], 40).map(({ collection: _c, ...x }) => x) };
+    const rewatches = { count: rw?.length ?? 0, minutes: rwMinutes, top: groupRewatches([...rwMap.values()], 40).map(({ collection: _c, ...x }) => ({ ...x, minutes: x.minutes ?? 0 })) };
 
     const nowY = new Date().getUTCFullYear();
     const firsts = [firstEp.data?.[0]?.watched_at, firstMv.data?.[0]?.watched_at].filter(Boolean) as string[];
@@ -150,12 +153,13 @@ export const getBento = createServerFn({ method: "POST" })
     const maxMonth = Math.max(...months);
     const topDayE = [...days.entries()].sort((a, b) => b[1].minutes - a[1].minutes)[0];
     return {
-      year: data.year, years, totalMinutes: total, episodes: eps.length, movies: mvs.length, showsCount: show.size,
+      year: data.year, years: bentoYears(years), totalMinutes: total, episodes: eps.length, movies: mvs.length, showsCount: show.size,
       topShows: topShowIds.map(([id, v]) => mk("tv", id, v)),
       topMovies: topMovieIds.map(([id, v]) => mk("movie", id, v)),
       topGenres: [...genre.entries()].sort((a, b) => b[1] - a[1]).slice(0, 7).map(([name, minutes]) => ({ name, minutes, titles: genreTitles.get(name) ?? 0 })),
       topMonth: maxMonth > 0 ? { month: months.indexOf(maxMonth), minutes: maxMonth } : null,
       excludedBulk, rewatches,
+      activity: [...days].map(([date, day]) => ({ date, minutes: day.minutes })),
       topDay: topDayE ? { date: topDayE[0], ...topDayE[1] } : null,
     };
   });

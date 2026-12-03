@@ -19,3 +19,6 @@
 - Group chat name/photo live in `chat_groups` keyed by the full sorted participant list (same as thread `participant_key`); any member may edit. Why: settings are shared by the whole chat, not owned by one user.
 - Tomodachi Bento (yearly recap) data comes from `getBento` in `src/lib/bento.functions.ts`; time breakdown/comparisons are pure helpers in `src/lib/bento.ts` with tests. Why: keeps the story UI dumb and the maths testable.
 - Bento visuals use `src/components/bento-grid.tsx` (BentoGrid/BentoCell/StatCell/Onigiri) and `--bento-*` tokens in `src/styles.css`; spec in `.lovable/bento-identity.md`. Why: one hero per grid, max 3 accents, Anton only for numbers.
+- Bento calendars present the existing filtered daily history through pure calendar helpers; rewatch durations aggregate with their grouped collection. Why: presentation stays consistent with recap totals without extra history queries.
+- Bento release availability uses one pure helper in the picker, entry cards, default edition and server validation, with UTC boundaries. Why: unavailable editions cannot be selected or requested directly.
+- Personal score icons and the Bento mascot share `OnigiriMark`, with monochrome full/half/empty states for scores. Why: the same silhouette stays recognizable across the app without changing rating values.

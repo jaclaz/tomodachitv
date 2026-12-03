@@ -38,6 +38,12 @@ describe("rewatch grouping", () => {
   it("keeps collection movies apart when counts differ", () => {
     expect(groupRewatches([mv(1, 2), mv(2, 1)])).toHaveLength(2);
   });
+  it("preserves total rewatch hours when trilogy movies become one entry", () => {
+    const grouped = groupRewatches([{ ...mv(1, 2), minutes: 240 }, { ...mv(2, 2), minutes: 300 }, { ...mv(3, 2), minutes: 360 }]);
+    expect(grouped[0]?.minutes).toBe(900);
+    expect(grouped[0]?.times).toBe(2);
+    expect(grouped[0]?.parts).toBe(3);
+  });
   it("keeps show seasons separate and caps at 5", () => {
     const seasons = [1, 2, 3, 4, 5, 6].map((n) => ({ key: `tv:9:${n}`, tmdb_id: 9, media_type: "tv", season_number: n, title: "S", poster_path: null, times: 1 }));
     expect(groupRewatches(seasons)).toHaveLength(5);

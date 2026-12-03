@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { Onigiri } from "@/components/bento-grid";
+import { latestBentoYear } from "@/lib/bento-calendar";
 
 export function BentoCard({ compact = false, onNavigate }: { compact?: boolean; onNavigate?: () => void }) {
-  const year = new Date().getFullYear();
+  const year = latestBentoYear();
   return (
     <Link
       to="/bento"

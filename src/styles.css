@@ -239,6 +239,28 @@
 @keyframes bento-nori-load { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
 .bento-cell { animation: bento-fill var(--bento-dur) var(--bento-ease) both; animation-delay: calc(var(--i, 0) * var(--bento-stagger)); }
 .bento-loading .bento-nori-fill { transform-origin: left; animation: bento-nori-load 1.2s var(--bento-ease) infinite alternate; }
+.bento-pattern {
+  background-image: repeating-linear-gradient(135deg, transparent 0 18px, color-mix(in oklch, currentColor 5%, transparent) 18px 20px);
+}
+.bento-intro {
+  background-image: repeating-linear-gradient(135deg, transparent 0 38px, var(--bento-line) 38px 40px);
+}
+.bento-ranking { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr)); gap: var(--bento-gutter); }
+.bento-ranked-title { display: flex; align-items: center; gap: 8px; min-height: 0; min-width: 0; padding: 10px; border-radius: 16px; background: var(--bento-ink-2); }
+.bento-ranked-cover { display: flex; align-items: center; justify-content: center; flex: 0 0 38%; height: 100%; min-height: 0; max-width: 64px; }
+.bento-ranked-cover img { width: 100%; height: 100%; object-fit: contain; border-radius: 4px; }
+.bento-calendar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: var(--bento-gutter); }
+.bento-day { display: block; aspect-ratio: 1; border-radius: 2px; background: var(--bento-nori); }
+.bento-day-1 { background: color-mix(in oklch, var(--bento-salmon) 30%, var(--bento-nori)); }
+.bento-day-2 { background: color-mix(in oklch, var(--bento-salmon) 55%, var(--bento-nori)); }
+.bento-day-3 { background: var(--bento-salmon); }
+.bento-day-4 { background: var(--bento-tamago); }
+@media (min-width: 640px) {
+  .bento-ranking { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .bento-ranked-title { flex-direction: column; align-items: stretch; padding: 14px; gap: 12px; }
+  .bento-ranked-cover { flex: 1; width: 100%; max-width: none; }
+  .bento-calendar { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); }
+}
 @media (prefers-reduced-motion: reduce) {
   .bento-cell, .bento-chopstick::after, .bento-loading .bento-nori-fill { animation: none; }
 }

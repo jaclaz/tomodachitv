@@ -2,3 +2,8 @@
 - [x] Verificare raggruppamento e navigazione dalla pagina Tomodachi.
 - [x] Rendere funzionanti e intuitivi trascinamento e selezione file nella pagina Import.
 - [x] Verificare al primo clic e con un file trascinato, senza modificare la libreria.
+- [x] Riorganizzare le 11 schermate Bento con copertine complete, ore, paragoni in lista, fantasie e calendario.
+- [x] Limitare il selettore agli anni dal 2026 e sostituire il simbolo del voto con la mascotte.
+- [x] Verificare Bento su desktop e mobile con profilo reale.
+- [x] Confermare il giorno di uscita annuale con l’utente: 1° gennaio.
+- [x] Applicare l’uscita il 1° gennaio per le edizioni successive al 2026, mantenendo l’eccezione di quest’anno.

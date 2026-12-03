@@ -263,7 +263,7 @@ export function RatingButton({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant={current != null ? "secondary" : "outline"} className="gap-2">
-          <span aria-hidden="true">🍙</span>
+          <PopcornIcon fill="full" className="h-5 w-5" />
           {current != null ? current.toFixed(1) : "Rate"}
         </Button>
       </DropdownMenuTrigger>
@@ -275,7 +275,7 @@ export function RatingButton({
             onSelect={() => saveMutation.mutate(v)}
             className="justify-between"
           >
-            <span>🍙 {v.toFixed(1)}</span>
+            <span className="flex items-center gap-2"><PopcornIcon fill="full" className="h-4 w-4" />{v.toFixed(1)}</span>
             {current === v && <span className="text-xs">✓</span>}
           </DropdownMenuItem>
         ))}

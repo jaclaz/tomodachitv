@@ -57,7 +57,7 @@ export function isBulkDay(episodes: number, minutes: number) {
   return episodes > 60 || minutes > 1440;
 }
 
-export interface RewatchEntry { key: string; tmdb_id: number; media_type: string; season_number: number | null; title: string; poster_path: string | null; times: number; collection?: { id: number; name: string; poster_path: string | null } | null }
+export interface RewatchEntry { key: string; tmdb_id: number; media_type: string; season_number: number | null; title: string; poster_path: string | null; times: number; minutes?: number; collection?: { id: number; name: string; poster_path: string | null } | null }
 
 /** Merge movies of the same collection into one entry when every member was rewatched the same number of times; show seasons stay separate. */
 export function groupRewatches(entries: RewatchEntry[], limit = 5) {
@@ -69,9 +69,11 @@ export function groupRewatches(entries: RewatchEntry[], limit = 5) {
     } else out.push({ ...e, parts: 1 });
   }
   for (const list of byCol.values()) {
-    const c = list[0].collection!;
-    if (list.length > 1 && list.every((x) => x.times === list[0].times)) {
-      out.push({ ...list[0], key: `collection:${c.id}`, title: c.name.replace(/ Collection$/i, ""), poster_path: c.poster_path ?? list[0].poster_path, parts: list.length });
+    const first = list[0];
+    const c = first?.collection;
+    if (!first || !c) continue;
+    if (list.length > 1 && list.every((x) => x.times === first.times)) {
+      out.push({ ...first, key: `collection:${c.id}`, title: c.name.replace(/ Collection$/i, ""), poster_path: c.poster_path ?? first.poster_path, parts: list.length, minutes: list.reduce((total, item) => total + (item.minutes ?? 0), 0) });
     } else for (const x of list) out.push({ ...x, parts: 1 });
   }
   return out.sort((a, b) => b.times - a.times || b.parts - a.parts).slice(0, limit);
