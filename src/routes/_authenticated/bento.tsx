@@ -95,8 +95,8 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
       </div>
       <div className="relative z-10"><p className="text-4xl font-extrabold leading-tight sm:text-6xl">Tomodachi<br /><span className="text-bento-salmon">Bento</span></p><p className="mt-4 font-bento text-8xl text-bento-tamago sm:text-9xl">{d.year}</p></div>
       <div className="relative z-10 flex items-end justify-between gap-4"><p className="max-w-60 text-base font-semibold">All the stories that made your year.</p><Onigiri className="h-24 w-24 sm:h-40 sm:w-40" /></div>
-      <Sparkles className="absolute right-[12%] top-[22%] h-14 w-14 rotate-12 text-bento-tamago sm:h-24 sm:w-24" />
-      <Clapperboard className="absolute right-[30%] top-[48%] h-12 w-12 -rotate-12 text-bento-salmon sm:h-20 sm:w-20" />
+      <Sparkles className="absolute right-[8%] top-[12%] h-12 w-12 rotate-12 text-bento-tamago sm:h-16 sm:w-16" />
+      <Clapperboard className="absolute right-[8%] top-[56%] h-10 w-10 -rotate-12 text-bento-salmon sm:h-14 sm:w-14" />
       <Film className="absolute bottom-[24%] right-[8%] h-12 w-12 rotate-12 text-bento-matcha" />
     </div>
   ) });
@@ -295,7 +295,7 @@ function Summary({ d, hours }: { d: BentoData; hours: number }) {
       <StatCell span="1x1" kicker="Eps" value={d.episodes} index={2} />
       <StatCell span="1x1" tone="nori" kicker="Movies" value={d.movies} index={3} />
       <BentoCell span="1x1" tone="plum" kicker="Genre">
-        <p className="line-clamp-2 font-bento text-2xl uppercase leading-[.9]">{d.topGenres[0]?.name ?? "—"}</p>
+        <p className="line-clamp-2 break-words font-bento text-lg uppercase leading-[.95]">{d.topGenres[0]?.name ?? "—"}</p>
       </BentoCell>
       {d.topShows.length > 0 && <MiniList kicker="Top shows" items={d.topShows.slice(0, 10)} tone="surface" />}
       {d.topMovies.length > 0 && <MiniList kicker="Top movies" items={d.topMovies.slice(0, 10)} tone="nori" />}
@@ -382,7 +382,7 @@ function Stories({ data, onClose, onYear }: { data: BentoData; onClose: () => vo
       <Button variant="ghost" size="icon" aria-label="Previous slide" onClick={prev} className="hidden h-12 w-12 items-center justify-center rounded-full bg-bento-ink-2 transition-colors duration-150 hover:bg-bento-nori sm:flex"><ChevronLeft /></Button>
       <div
         ref={cardRef}
-        className="relative h-dvh w-full overflow-hidden bg-bento-ink sm:aspect-[9/16] sm:h-[92dvh] sm:w-auto sm:rounded-[28px] sm:border sm:border-bento-cream/10"
+        className="relative h-dvh w-full overflow-hidden bg-bento-ink sm:aspect-[9/16] sm:h-[min(92dvh,880px)] sm:w-auto sm:rounded-[28px] sm:border sm:border-bento-cream/10"
         onTouchStart={(e) => setTouchX(e.touches[0].clientX)}
         onTouchEnd={(e) => { if (touchX === null) return; const dx = e.changedTouches[0].clientX - touchX; if (Math.abs(dx) > 50) { if (dx < 0) next(); else prev(); } setTouchX(null); }}
       >
