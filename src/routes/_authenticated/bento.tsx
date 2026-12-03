@@ -188,8 +188,23 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
         <BentoGrid>
           <StatCell hero span="2x2" tone="plum" kicker="Repeat viewings" value={d.rewatches.count} unit="×" label="Rewatched movies and TV seasons" />
           <BentoCell span="2x2" tone="nori" className="bento-pattern justify-center gap-4"><Repeat2 className="h-10 w-10 text-bento-salmon" /><p className="font-bento text-5xl">{fmt(Math.round(d.rewatches.minutes / 60))}h</p><p className="text-sm">Spent revisiting familiar stories</p></BentoCell>
-          <BentoCell span="4x1" tone="surface"><p className="text-sm font-semibold">A rewatch is a movie or a whole TV season you logged again — not a new title.</p></BentoCell>
-          <BentoCell span="3x1" tone="salmon"><p className="text-base font-semibold">Next: the shows and movies you kept coming back to.</p></BentoCell><OnigiriCell />
+          <StatCell span="2x1" tone="salmon" kicker="Seasons" value={d.rewatches.top.filter((r) => r.media_type === "tv").reduce((n, r) => n + r.times, 0)} index={2} />
+          <StatCell span="1x1" tone="surface" kicker="Movies" value={d.rewatches.top.filter((r) => r.media_type !== "tv").reduce((n, r) => n + r.times, 0)} index={3} />
+          <OnigiriCell />
+          <BentoCell span="4x3" tone="surface" kicker="Most rewatched" className="gap-2">
+            <div className="grid min-h-0 flex-1 grid-cols-3 gap-2">
+              {d.rewatches.top.slice(0, 3).map((r, k) => (
+                <div key={r.key} className="relative min-h-0 overflow-hidden rounded-lg bg-bento-ink-2">
+                  {r.poster_path && <img src={poster(r.poster_path, "w342") ?? undefined} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover" />}
+                  <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-bento-ink to-transparent p-2 pt-8">
+                    <Rank n={k + 1} className="text-2xl text-bento-salmon" />
+                    <p className="truncate text-xs font-bold">{r.title}</p>
+                    <p className="text-[10px] opacity-80">{r.times}× again</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </BentoCell>
         </BentoGrid>
       </>
     ) });
@@ -204,10 +219,11 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
         {d.topMonth && <p><span className="text-bento-salmon">Peak month</span> · {MONTHS[d.topMonth.month]} · {fmt(Math.round(d.topMonth.minutes / 60))}h</p>}
         {d.topDay && <p><span className="text-bento-salmon">Peak day</span> · {new Date(d.topDay.date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })} · {fmt(d.topDay.minutes)} min</p>}
       </div>
+      <CalendarStats activity={d.activity} />
       <div className="bento-calendar min-h-0 flex-1">
-        {calendarMonths(d.year, d.activity).map((month) => <div key={month.month} className="bento-cell rounded-xl bg-bento-ink-2 p-2.5 sm:p-4">
-          <p className="mb-2 text-xs font-bold">{MONTHS[month.month]?.slice(0, 3)}</p>
-          <div className="grid grid-cols-7 gap-1">
+        {calendarMonths(d.year, d.activity).map((month) => <div key={month.month} className="bento-cell flex min-h-0 flex-col justify-between rounded-xl bg-bento-ink-2 p-2">
+          <div className="mb-1.5 flex items-baseline justify-between"><p className="text-xs font-bold uppercase tracking-wider">{MONTHS[month.month]?.slice(0, 3)}</p><p className="font-bento text-sm text-bento-salmon">{fmt(Math.round(month.days.reduce((n, x) => n + x.minutes, 0) / 60))}h</p></div>
+          <div className="mx-auto grid w-[88%] grid-cols-7 gap-[2px]">
             {Array.from({ length: month.offset }, (_, k) => <span key={`pad-${k}`} />)}
             {month.days.map((day) => <span key={day.date} title={`${day.date}: ${day.minutes} min`} aria-label={`${day.date}: ${day.minutes} minutes watched`} className={`bento-day bento-day-${day.level}`} />)}
           </div>
@@ -219,6 +235,18 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
 
   s.push({ key: "summary", content: <Summary d={d} hours={Math.round(t.hours)} /> });
   return s;
+}
+
+function CalendarStats({ activity }: { activity: { date: string; minutes: number }[] }) {
+  const days = activity.filter((a) => a.minutes > 0).map((a) => a.date).sort();
+  let best = 0, run = 0, prev = 0;
+  for (const x of days) { const t = Date.parse(x); run = t - prev === 864e5 ? run + 1 : 1; prev = t; best = Math.max(best, run); }
+  return (
+    <div className="mb-3 grid grid-cols-2 gap-2">
+      <div className="rounded-xl bg-bento-tamago p-3 text-bento-ink"><p className="text-[10px] font-bold uppercase tracking-widest">Active days</p><p className="font-bento text-3xl">{fmt(days.length)}</p></div>
+      <div className="rounded-xl bg-bento-plum p-3"><p className="text-[10px] font-bold uppercase tracking-widest">Longest streak</p><p className="font-bento text-3xl">{fmt(best)} <span className="text-base">days</span></p></div>
+    </div>
+  );
 }
 
 function MiniList({ kicker, items, tone }: { kicker: string; items: BentoTitle[]; tone: "surface" | "nori" }) {
@@ -300,7 +328,7 @@ function Stories({ data, onClose, onYear }: { data: BentoData; onClose: () => vo
     <div className="flex w-full items-center justify-center gap-3 px-0 sm:px-6">
       <Button variant="ghost" size="icon" aria-label="Previous slide" onClick={prev} className="hidden h-12 w-12 items-center justify-center rounded-full bg-bento-ink-2 transition-colors duration-150 hover:bg-bento-nori sm:flex"><ChevronLeft /></Button>
       <div
-        className="relative h-dvh w-full overflow-hidden bg-bento-ink sm:h-[92dvh] sm:max-w-[1200px] sm:rounded-[28px] sm:border sm:border-bento-cream/10"
+        className="relative h-dvh w-full overflow-hidden bg-bento-ink sm:aspect-[9/16] sm:h-[92dvh] sm:w-auto sm:rounded-[28px] sm:border sm:border-bento-cream/10"
         onTouchStart={(e) => setTouchX(e.touches[0].clientX)}
         onTouchEnd={(e) => { if (touchX === null) return; const dx = e.changedTouches[0].clientX - touchX; if (Math.abs(dx) > 50) { if (dx < 0) next(); else prev(); } setTouchX(null); }}
       >
