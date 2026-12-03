@@ -200,7 +200,7 @@ export function SearchBar() {
                         )}
                       </div>
                     ) : (
-                      <div className="flex h-10 w-7 items-center justify-center overflow-hidden rounded bg-muted text-xs font-bold text-muted-foreground">
+                      <div className="flex h-10 w-7 items-center justify-center overflow-hidden rounded-md bg-muted text-xs font-bold text-muted-foreground">
                         {item.poster_path ? (
                           <img decoding="async"
                             src={`https://image.tmdb.org/t/p/w92${item.poster_path}`}

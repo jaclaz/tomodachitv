@@ -261,7 +261,7 @@ function MiniList({ kicker, items, tone }: { kicker: string; items: BentoTitle[]
         {items.map((x, i) => (
           <li key={x.tmdb_id} className="flex min-h-0 min-w-0 items-center gap-1.5">
             <Rank n={i + 1} className="w-6 shrink-0 text-base text-bento-salmon" />
-            {x.poster_path && <img src={poster(x.poster_path, "w92") ?? undefined} alt="" decoding="async" className="aspect-[2/3] h-full max-h-10 w-auto shrink-0 rounded-md object-cover" />}
+            {x.poster_path && <img src={poster(x.poster_path, "w92") ?? undefined} alt="" decoding="async" className="aspect-[2/3] h-full max-h-10 w-auto shrink-0 rounded-lg object-cover" />}
             <span className="min-w-0 truncate text-xs font-semibold">{x.title}</span>
           </li>
         ))}

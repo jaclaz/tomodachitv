@@ -152,7 +152,7 @@ function GroupRow({ group, onChanged }: { group: FailedGroup; onChanged: () => v
                       src={`https://image.tmdb.org/t/p/w92${r.poster_path}`}
                       alt={r.title}
                       loading="lazy"
-                      className="h-16 w-11 shrink-0 rounded object-cover"
+                      className="h-16 w-11 shrink-0 rounded-md object-cover"
                     />
                   ) : (
                     <div className="h-16 w-11 shrink-0 rounded bg-muted" />
