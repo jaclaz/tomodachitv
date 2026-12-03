@@ -322,7 +322,7 @@ function Recommendations() {
                   {open.people.length > 1 ? `With ${participantNames(open.people)}` : "Titles you shared with each other"}
                 </DialogDescription>
               </DialogHeader>
-              <ul className="flex gap-2 overflow-x-auto pb-1" aria-label="Shared titles">
+              <ul className="flex gap-3 overflow-x-auto px-1 pb-3 pt-1" aria-label="Shared titles">
                 {open.threads.map((t) => {
                   const from = t.created_by === t.me ? "You" : (open.people.find((p) => p.id === t.created_by)?.display_name ?? "Them");
                   return (
@@ -333,7 +333,9 @@ function Recommendations() {
                         aria-pressed={t.id === current.id}
                         className={
                           "relative flex w-20 flex-col items-center gap-1 rounded-lg p-1 text-center " +
-                          (t.id === current.id ? "bg-surface ring-2 ring-primary" : "hover:bg-surface")
+                          (t.id === current.id
+                            ? "bg-primary/10 ring-2 ring-inset ring-primary after:absolute after:-bottom-1.5 after:left-3 after:right-3 after:h-1 after:rounded-full after:bg-primary"
+                            : "opacity-70 hover:bg-surface hover:opacity-100")
                         }
                       >
                         <div className="h-24 w-16 overflow-hidden rounded-md bg-muted">
@@ -352,7 +354,7 @@ function Recommendations() {
               <Link
                 to={current.media_type === "movie" ? "/movie/$id" : "/serie/$id"}
                 params={{ id: String(current.tmdb_id) }}
-                className="text-sm font-semibold hover:underline"
+                className="mt-1 block text-sm font-semibold hover:underline"
               >
                 {current.title} →
               </Link>
