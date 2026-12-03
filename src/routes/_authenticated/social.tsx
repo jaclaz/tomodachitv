@@ -20,7 +20,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Film, MessageCircle, Trash2, Search, Tv, Users } from "lucide-react";
+import { ArrowLeft, Film, MessageCircle, Trash2, Search, Tv, Users } from "lucide-react";
 import { posterUrl } from "@/lib/tmdb";
 import { episodeRanges, groupFollowingActivity } from "@/lib/activity-groups";
 
@@ -317,11 +317,19 @@ function Recommendations() {
         })}
       </ul>
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpenKey(null)}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="inset-0 h-dvh max-w-none translate-x-0 translate-y-0 content-start overflow-y-auto rounded-none border-0 p-4 pt-[max(1rem,env(safe-area-inset-top))] data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-100 [&>button:last-child]:hidden sm:inset-auto sm:left-[50%] sm:top-[50%] sm:h-auto sm:max-h-[90dvh] sm:max-w-md sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-lg sm:border sm:p-6 sm:[&>button:last-child]:block">
           {open && current && (
             <>
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2">
+              <DialogHeader className="text-left">
+                <DialogTitle className="flex items-center gap-2 text-left">
+                  <button
+                    type="button"
+                    onClick={() => setOpenKey(null)}
+                    aria-label="Back to chats"
+                    className="-ml-1 rounded-md p-1 hover:bg-surface sm:hidden"
+                  >
+                    <ArrowLeft className="h-5 w-5" />
+                  </button>
                   {open.people.length > 1 && (
                     <Avatar className="h-8 w-8 overflow-hidden rounded-full">
                       <AvatarImage src={infoFor(open.key)?.avatar_url ?? undefined} className="rounded-full object-cover" />
