@@ -37,6 +37,7 @@ import {
   Settings2,
 } from "lucide-react";
 import { AccountMenu } from "@/components/account-menu";
+import { BentoCard } from "@/components/bento-card";
 
 
 const navItems = [
@@ -104,6 +105,9 @@ export function SidebarPanel({ onNavigate }: { onNavigate?: () => void }) {
             </Link>
           )}
         </nav>
+        <div className="pb-4">
+          <BentoCard compact onNavigate={onNavigate} />
+        </div>
       </ScrollArea>
 
       {profile && (

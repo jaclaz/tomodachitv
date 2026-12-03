@@ -180,3 +180,29 @@
 .landing-crossfade { animation: landing-crossfade 40s ease-in-out infinite; }
 .landing-kenburns { animation: landing-kenburns 40s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .landing-in, .landing-float, .landing-blob, .landing-marquee, .landing-marquee-rev, .landing-crossfade, .landing-kenburns { animation: none; } }
+
+/* Tomodachi Bento (yearly recap) */
+:root {
+  --bento-pink: oklch(0.68 0.25 355);
+  --bento-lime: oklch(0.88 0.22 130);
+  --bento-violet: oklch(0.55 0.25 295);
+  --bento-orange: oklch(0.72 0.2 40);
+  --bento-ink: oklch(0.12 0.02 300);
+  --bento-cream: oklch(0.96 0.02 90);
+  --gradient-bento: linear-gradient(135deg, var(--bento-pink), var(--bento-violet) 55%, var(--bento-orange));
+}
+@theme inline {
+  --color-bento-pink: var(--bento-pink);
+  --color-bento-lime: var(--bento-lime);
+  --color-bento-violet: var(--bento-violet);
+  --color-bento-orange: var(--bento-orange);
+  --color-bento-ink: var(--bento-ink);
+  --color-bento-cream: var(--bento-cream);
+}
+@utility bg-bento-gradient { background-image: var(--gradient-bento); }
+@keyframes bento-pop { from { opacity: 0; transform: translateY(24px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes bento-spin { to { transform: rotate(360deg); } }
+@keyframes bento-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.bento-pop { animation: bento-pop .7s cubic-bezier(.2,.8,.2,1) both; }
+.bento-spin { animation: bento-spin 18s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .bento-pop, .bento-spin { animation: none; } }

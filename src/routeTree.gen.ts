@@ -14,6 +14,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedBentoRouteImport } from './routes/_authenticated/bento'
 import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticated/calendar'
 import { Route as AuthenticatedImportRouteImport } from './routes/_authenticated/import'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
@@ -52,6 +53,11 @@ const WelcomeRoute = WelcomeRouteImport.update({
 const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBentoRoute = AuthenticatedBentoRouteImport.update({
+  id: '/bento',
+  path: '/bento',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedCalendarRoute = AuthenticatedCalendarRouteImport.update({
@@ -137,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/welcome': typeof WelcomeRoute
+  '/bento': typeof AuthenticatedBentoRoute
   '/calendar': typeof AuthenticatedCalendarRoute
   '/import': typeof AuthenticatedImportRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
@@ -157,6 +164,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/welcome': typeof WelcomeRoute
+  '/bento': typeof AuthenticatedBentoRoute
   '/calendar': typeof AuthenticatedCalendarRoute
   '/import': typeof AuthenticatedImportRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
@@ -180,6 +188,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/welcome': typeof WelcomeRoute
+  '/_authenticated/bento': typeof AuthenticatedBentoRoute
   '/_authenticated/calendar': typeof AuthenticatedCalendarRoute
   '/_authenticated/import': typeof AuthenticatedImportRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
@@ -204,6 +213,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/welcome'
+    | '/bento'
     | '/calendar'
     | '/import'
     | '/notifications'
@@ -224,6 +234,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/welcome'
+    | '/bento'
     | '/calendar'
     | '/import'
     | '/notifications'
@@ -246,6 +257,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/welcome'
+    | '/_authenticated/bento'
     | '/_authenticated/calendar'
     | '/_authenticated/import'
     | '/_authenticated/notifications'
@@ -307,6 +319,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/bento': {
+      id: '/_authenticated/bento'
+      path: '/bento'
+      fullPath: '/bento'
+      preLoaderRoute: typeof AuthenticatedBentoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/calendar': {
@@ -418,6 +437,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedBentoRoute: typeof AuthenticatedBentoRoute
   AuthenticatedCalendarRoute: typeof AuthenticatedCalendarRoute
   AuthenticatedImportRoute: typeof AuthenticatedImportRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
@@ -436,6 +456,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedBentoRoute: AuthenticatedBentoRoute,
   AuthenticatedCalendarRoute: AuthenticatedCalendarRoute,
   AuthenticatedImportRoute: AuthenticatedImportRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,

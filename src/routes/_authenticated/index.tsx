@@ -20,6 +20,7 @@ import { SearchBar } from "@/components/search-bar";
 import { CurrentlyWatching } from "@/components/currently-watching";
 import { UpcomingPreview } from "@/components/upcoming-preview";
 import { Button } from "@/components/ui/button";
+import { BentoCard } from "@/components/bento-card";
 
 export const Route = createFileRoute("/_authenticated/")({
   component: HomePage,
@@ -174,6 +175,8 @@ function HomePage() {
         </div>
         <SearchBar />
       </div>
+
+      <BentoCard />
 
       <HeroCarousel watchlistKeys={watchlistSet} />
 
