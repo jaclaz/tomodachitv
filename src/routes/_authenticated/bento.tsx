@@ -303,6 +303,23 @@ function Summary({ d, hours }: { d: BentoData; hours: number }) {
   );
 }
 
+let fontCssCache: Promise<string> | null = null;
+function fontCss() {
+  fontCssCache ??= (async () => {
+    const link = document.querySelector<HTMLLinkElement>('link[href*="fonts.googleapis.com/css"]');
+    if (!link) return "";
+    let css = await (await fetch(link.href)).text();
+    const urls = [...new Set([...css.matchAll(/url\((https:[^)]+)\)/g)].map((m) => m[1]))];
+    await Promise.all(urls.map(async (u) => {
+      const b = await (await fetch(u)).blob();
+      const data = await new Promise<string>((r) => { const f = new FileReader(); f.onload = () => r(String(f.result)); f.readAsDataURL(b); });
+      css = css.split(u).join(data);
+    }));
+    return css;
+  })().catch(() => "");
+  return fontCssCache;
+}
+
 function Stories({ data, onClose, onYear }: { data: BentoData; onClose: () => void; onYear: (y: number) => void }) {
   const slides = useMemo(() => buildSlides(data, onYear), [data, onYear]);
   const [i, setI] = useState(0);
@@ -333,10 +350,16 @@ function Stories({ data, onClose, onYear }: { data: BentoData; onClose: () => vo
     if (!el || !slide) return;
     setPaused(true);
     setSaving(true);
+    el.dataset.exporting = "";
     try {
+      await document.fonts.ready;
       const blob = await toBlob(el, {
         pixelRatio: 2,
+        width: el.offsetWidth,
+        height: el.offsetHeight,
         cacheBust: true,
+        imagePlaceholder: "data:image/gif;base64,R0lGODlhAQABAAAAACw=",
+        fontEmbedCSS: await fontCss(),
         filter: (n) => !(n instanceof HTMLElement && n.dataset.exportIgnore !== undefined),
       });
       if (!blob) return;
@@ -350,7 +373,7 @@ function Stories({ data, onClose, onYear }: { data: BentoData; onClose: () => vo
       const a = document.createElement("a");
       a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 30_000);
-    } finally { setSaving(false); }
+    } finally { delete el.dataset.exporting; setSaving(false); }
   };
   if (!slide) return null;
 

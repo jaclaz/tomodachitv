@@ -260,3 +260,11 @@
 @media (prefers-reduced-motion: reduce) {
   .bento-cell, .bento-chopstick::after, .bento-loading .bento-nori-fill { animation: none; }
 }
+
+/* Freeze animations while a Bento slide is exported as an image */
+[data-exporting] *,
+[data-exporting] *::before,
+[data-exporting] *::after {
+  animation: none !important;
+  transition: none !important;
+}
