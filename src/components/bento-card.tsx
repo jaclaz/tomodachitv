@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Sparkles } from "lucide-react";
+import { Onigiri } from "@/components/bento-grid";
 
 export function BentoCard({ compact = false, onNavigate }: { compact?: boolean; onNavigate?: () => void }) {
   const year = new Date().getFullYear();
@@ -7,19 +7,27 @@ export function BentoCard({ compact = false, onNavigate }: { compact?: boolean; 
     <Link
       to="/bento"
       onClick={() => onNavigate?.()}
-      className={`group relative block overflow-hidden rounded-2xl bg-bento-gradient text-bento-cream shadow-lg transition-transform hover:scale-[1.02] ${compact ? "p-4" : "p-6 sm:p-8"}`}
+      className={`group grid font-bento-sans transition-transform duration-200 ease-out hover:scale-[1.01] ${compact ? "grid-cols-[1fr_auto] gap-1.5" : "grid-cols-[2fr_1fr_1fr] gap-2"}`}
     >
-      <div className="bento-spin pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-[40%] bg-bento-lime/70 blur-[2px]" />
-      <div className="pointer-events-none absolute -bottom-8 right-16 h-20 w-20 rounded-full bg-bento-ink/40" />
-      <div className="relative">
-        <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest">
-          <Sparkles className="h-3.5 w-3.5" /> Tomodachi Bento
-        </p>
-        <p className={`font-display font-extrabold leading-none ${compact ? "mt-2 text-3xl" : "mt-3 text-5xl sm:text-6xl"}`}>{year}</p>
-        <p className={`${compact ? "mt-1 text-xs" : "mt-2 text-sm sm:text-base"} font-medium`}>
-          {compact ? "Your year on screen" : "Your year in shows & movies is ready. Open your bento"}
-        </p>
+      <div className={`bento-rice flex flex-col justify-between rounded-[20px] bg-bento-gradient text-bento-ink ${compact ? "p-3" : "row-span-2 rounded-[28px] p-5 sm:p-6"}`}>
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em]">Tomodachi Bento</p>
+        <p className={`font-bento leading-[.85] ${compact ? "mt-1 text-4xl" : "mt-3 text-7xl sm:text-8xl"}`}>{year}</p>
+        {!compact && <p className="mt-2 text-sm font-semibold">Your year in shows & movies is packed and ready.</p>}
       </div>
+      <div className={`flex items-center justify-center rounded-[20px] bg-bento-nori ${compact ? "w-16 p-2" : "p-3"}`}>
+        <Onigiri className={compact ? "h-10 w-10" : "h-16 w-16"} />
+      </div>
+      {!compact && (
+        <>
+          <div className="bento-rice flex items-end rounded-[20px] bg-bento-plum p-3 text-bento-cream">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em]">Rewatches</p>
+          </div>
+          <div className="bento-sesame col-span-2 flex items-center justify-between rounded-[20px] bg-bento-ink-2 px-4 py-3 text-bento-cream">
+            <span className="text-sm font-semibold">Open your bento</span>
+            <span className="font-bento text-2xl transition-transform duration-200 ease-out group-hover:translate-x-1">→</span>
+          </div>
+        </>
+      )}
     </Link>
   );
 }

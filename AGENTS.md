@@ -18,3 +18,4 @@
 - Tomodachi chats group recommendation threads by participant set via `groupConversations` (`src/lib/conversations.ts`). Why: one chat per person/group, with each shared title as its own thread.
 - Group chat name/photo live in `chat_groups` keyed by the full sorted participant list (same as thread `participant_key`); any member may edit. Why: settings are shared by the whole chat, not owned by one user.
 - Tomodachi Bento (yearly recap) data comes from `getBento` in `src/lib/bento.functions.ts`; time breakdown/comparisons are pure helpers in `src/lib/bento.ts` with tests. Why: keeps the story UI dumb and the maths testable.
+- Bento visuals use `src/components/bento-grid.tsx` (BentoGrid/BentoCell/StatCell/Onigiri) and `--bento-*` tokens in `src/styles.css`; spec in `.lovable/bento-identity.md`. Why: one hero per grid, max 3 accents, Anton only for numbers.
