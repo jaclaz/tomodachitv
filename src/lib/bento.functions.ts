@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { TMDB_GENRES, isBulkDay } from "./bento";
+import { TMDB_GENRES, isBulkDay, groupRewatches, type RewatchEntry } from "./bento";
 
 export interface BentoTitle { tmdb_id: number; title: string; poster_path: string | null; backdrop_path: string | null; count: number; minutes: number }
 export interface BentoData {
@@ -17,7 +17,7 @@ export interface BentoData {
   topMonth: { month: number; minutes: number } | null;
   topDay: { date: string; minutes: number; episodes: number } | null;
   excludedBulk: number;
-  rewatches: { count: number; minutes: number; top: { tmdb_id: number; media_type: string; title: string; poster_path: string | null; times: number }[] };
+  rewatches: { count: number; minutes: number; top: { key: string; tmdb_id: number; media_type: string; season_number: number | null; title: string; poster_path: string | null; times: number; parts: number }[] };
 }
 
 
@@ -60,17 +60,30 @@ export const getBento = createServerFn({ method: "POST" })
     const mvs = mvsRaw.filter((e) => !bulk.has(e.watched_at.slice(0, 10)));
     const excludedBulk = epsRaw.length + mvsRaw.length - eps.length - mvs.length;
 
-    const { data: rw } = await sb.from("rewatches").select("media_type, tmdb_id, title, poster_path, minutes")
+    const { data: rw } = await sb.from("rewatches").select("media_type, tmdb_id, season_number, title, poster_path, minutes")
       .eq("user_id", uid).gte("created_at", from).lt("created_at", to).limit(2000);
-    const rwMap = new Map<string, { tmdb_id: number; media_type: string; title: string; poster_path: string | null; times: number }>();
+    const rwMap = new Map<string, RewatchEntry>();
     let rwMinutes = 0;
     for (const r of rw ?? []) {
       rwMinutes += r.minutes ?? 0;
-      const k = `${r.media_type}:${r.tmdb_id}`;
-      const v = rwMap.get(k) ?? { tmdb_id: r.tmdb_id, media_type: r.media_type, title: r.title ?? "Untitled", poster_path: r.poster_path, times: 0 };
+      const season = r.media_type === "tv" ? r.season_number : null;
+      const k = `${r.media_type}:${r.tmdb_id}:${season ?? ""}`;
+      const v = rwMap.get(k) ?? { key: k, tmdb_id: r.tmdb_id, media_type: r.media_type, season_number: season, title: (r.title ?? "Untitled") + (season ? ` · Season ${season}` : ""), poster_path: r.poster_path, times: 0 };
       v.times++; rwMap.set(k, v);
     }
-    const rewatches = { count: rw?.length ?? 0, minutes: rwMinutes, top: [...rwMap.values()].sort((a, b) => b.times - a.times).slice(0, 3) };
+    const movieIds = [...new Set([...rwMap.values()].filter((e) => e.media_type === "movie").map((e) => e.tmdb_id))].slice(0, 40);
+    const key = process.env.TMDB_API_KEY;
+    const cols = new Map<number, RewatchEntry["collection"]>();
+    if (key) await Promise.all(movieIds.map(async (id) => {
+      try {
+        const res = await fetch(`https://api.themoviedb.org/3/movie/${id}?api_key=${key}`);
+        if (!res.ok) return;
+        const j = (await res.json()) as { belongs_to_collection?: { id: number; name: string; poster_path: string | null } | null };
+        cols.set(id, j.belongs_to_collection ?? null);
+      } catch { /* ignore */ }
+    }));
+    for (const e of rwMap.values()) if (e.media_type === "movie") e.collection = cols.get(e.tmdb_id) ?? null;
+    const rewatches = { count: rw?.length ?? 0, minutes: rwMinutes, top: groupRewatches([...rwMap.values()]).map(({ collection: _c, ...x }) => x) };
 
     const nowY = new Date().getUTCFullYear();
     const firsts = [firstEp.data?.[0]?.watched_at, firstMv.data?.[0]?.watched_at].filter(Boolean) as string[];

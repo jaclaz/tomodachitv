@@ -5,6 +5,7 @@ import { X, Pause, Play, ChevronLeft, ChevronRight, Gem, Zap, Plane, Orbit, Trop
 
 const ICONS = { ring: Gem, bolt: Zap, plane: Plane, orbit: Orbit, ball: Trophy, book: BookOpen, box: BoxIcon } as const;
 import { getBento, type BentoData } from "@/lib/bento.functions";
+import { getMyProfile } from "@/lib/social.functions";
 import { timeBreakdown, timeComparisons } from "@/lib/bento";
 
 export const Route = createFileRoute("/_authenticated/bento")({
@@ -122,12 +123,12 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
       <p className="bento-rise text-lg font-bold text-bento-lime">Some stories deserve a second round</p>
       <p className="bento-pop font-display text-8xl font-black text-bento-orange"><CountUp value={d.rewatches.count} /></p>
       <p className="text-2xl font-bold">rewatches · {fmt(Math.round(d.rewatches.minutes / 60))}h</p>
-      <div className="mt-8 flex justify-center gap-3">
+      <div className="mt-8 flex justify-center gap-2">
         {d.rewatches.top.map((r, i) => (
-          <div key={`${r.media_type}-${r.tmdb_id}`} className="bento-pop w-24" style={{ animationDelay: `${0.25 + i * 0.06}s` }}>
+          <div key={r.key} className="bento-pop w-[4.5rem] sm:w-20" style={{ animationDelay: `${0.25 + i * 0.06}s` }}>
             {r.poster_path ? <img src={`${IMG}/w185${r.poster_path}`} alt="" className="aspect-[2/3] w-full rounded-xl object-cover" /> : <div className="aspect-[2/3] rounded-xl bg-bento-violet" />}
             <p className="mt-2 truncate text-xs font-bold">{r.title}</p>
-            <p className="text-xs opacity-70">{r.times}×</p>
+            <p className="text-xs opacity-70">{r.times}×{r.parts > 1 ? ` · ${r.parts} films` : ""}</p>
           </div>
         ))}
       </div>
@@ -147,22 +148,48 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
       </div>}
     </Center>
   ) });
-  s.push({ key: "summary", bg: "bg-bento-gradient", content: (
-    <div className="flex h-full flex-col justify-center">
-      <p className="text-sm font-bold uppercase tracking-[0.3em]">My {d.year} bento</p>
-      <div className="mt-6 grid grid-cols-2 gap-3">
-        <Box className="col-span-2 bg-bento-ink text-bento-cream" label="Hours watched" value={fmt(Math.round(t.hours))} />
-        <Box className="bg-bento-lime text-bento-ink" label="Episodes" value={fmt(d.episodes)} />
-        <Box className="bg-bento-cream text-bento-ink" label="Movies" value={fmt(d.movies)} />
-        {d.topShows[0] && <PosterBox label="Top show" item={d.topShows[0]} />}
-        {d.topMovies[0] && <PosterBox label="Top movie" item={d.topMovies[0]} />}
-        {d.rewatches.count > 0 && <Box className="bg-bento-orange text-bento-ink" label="Rewatches" value={fmt(d.rewatches.count)} />}
-        {d.topGenres[0] && <Box className={`${d.rewatches.count > 0 ? "" : "col-span-2 "}bg-bento-ink/50`} label="Top genre" value={d.topGenres[0].name} small />}
-      </div>
-      <p className="mt-6 text-center text-sm font-bold">tomodachitv.lovable.app</p>
-    </div>
-  ) });
+  s.push({ key: "summary", bg: "bg-bento-gradient", content: <Summary d={d} hours={Math.round(t.hours)} /> });
   return s;
+}
+
+function Summary({ d, hours }: { d: BentoData; hours: number }) {
+  const { data: me } = useQuery({ queryKey: ["me"], queryFn: () => getMyProfile() });
+  const List = ({ label, items }: { label: string; items: { tmdb_id: number; title: string; poster_path: string | null }[] }) => (
+    <div className="bento-pop min-w-0 rounded-2xl bg-bento-ink/55 p-3">
+      <p className="text-[10px] font-bold uppercase tracking-widest opacity-80">{label}</p>
+      <ol className="mt-2 space-y-1.5">
+        {items.map((x, i) => (
+          <li key={x.tmdb_id} className="flex min-w-0 items-center gap-2">
+            <span className="w-3 shrink-0 font-display text-xs font-black">{i + 1}</span>
+            {x.poster_path ? <img src={`${IMG}/w92${x.poster_path}`} alt="" className="h-9 w-6 shrink-0 rounded object-cover" /> : <span className="h-9 w-6 shrink-0 rounded bg-bento-violet" />}
+            <span className="min-w-0 truncate text-xs font-bold">{x.title}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+  return (
+    <div className="flex h-full flex-col justify-center gap-2.5">
+      <div className="bento-rise flex items-center gap-3">
+        {me?.avatar_url ? <img src={me.avatar_url} alt="" className="h-12 w-12 rounded-full border-2 border-bento-cream object-cover" /> : <span className="flex h-12 w-12 items-center justify-center rounded-full bg-bento-ink font-display font-black">{(me?.display_name ?? me?.username ?? "?").slice(0, 1).toUpperCase()}</span>}
+        <div className="min-w-0"><p className="truncate font-display text-lg font-black leading-tight">{me?.display_name ?? me?.username}</p><p className="truncate text-xs opacity-80">@{me?.username} · My {d.year} bento</p></div>
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        <Box className="bg-bento-ink text-bento-cream" label="Hours" value={fmt(hours)} small />
+        <Box className="bg-bento-lime text-bento-ink" label="Episodes" value={fmt(d.episodes)} small />
+        <Box className="bg-bento-cream text-bento-ink" label="Movies" value={fmt(d.movies)} small />
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        {d.topShows.length > 0 && <List label="Top shows" items={d.topShows} />}
+        {d.topMovies.length > 0 && <List label="Top movies" items={d.topMovies} />}
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        {d.topGenres[0] && <Box className="bg-bento-ink/55" label="Top genre" value={d.topGenres[0].name} small />}
+        {d.rewatches.count > 0 && <Box className="bg-bento-orange text-bento-ink" label="Rewatches" value={fmt(d.rewatches.count)} small />}
+      </div>
+      <p className="text-center text-xs font-bold">tomodachitv.lovable.app</p>
+    </div>
+  );
 }
 
 function PosterBox({ label, item }: { label: string; item: { title: string; poster_path: string | null } }) {

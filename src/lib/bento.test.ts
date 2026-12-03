@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isBulkDay, timeBreakdown, timeComparisons } from "./bento";
+import { groupRewatches, isBulkDay, timeBreakdown, timeComparisons } from "./bento";
 
 describe("bento time", () => {
   it("breaks minutes into hours, days, months and % of year", () => {
@@ -24,5 +24,22 @@ describe("bulk days", () => {
     expect(isBulkDay(4565, 100000)).toBe(true);
     expect(isBulkDay(10, 1500)).toBe(true);
     expect(isBulkDay(12, 500)).toBe(false);
+  });
+});
+
+describe("rewatch grouping", () => {
+  const col = { id: 119, name: "The Lord of the Rings Collection", poster_path: null };
+  const mv = (id: number, times: number) => ({ key: `movie:${id}`, tmdb_id: id, media_type: "movie", season_number: null, title: `M${id}`, poster_path: null, times, collection: col });
+  it("merges a trilogy rewatched the same number of times into one", () => {
+    const r = groupRewatches([mv(1, 2), mv(2, 2), mv(3, 2)]);
+    expect(r).toHaveLength(1);
+    expect(r[0].title).toBe("The Lord of the Rings");
+  });
+  it("keeps collection movies apart when counts differ", () => {
+    expect(groupRewatches([mv(1, 2), mv(2, 1)])).toHaveLength(2);
+  });
+  it("keeps show seasons separate and caps at 5", () => {
+    const seasons = [1, 2, 3, 4, 5, 6].map((n) => ({ key: `tv:9:${n}`, tmdb_id: 9, media_type: "tv", season_number: n, title: "S", poster_path: null, times: 1 }));
+    expect(groupRewatches(seasons)).toHaveLength(5);
   });
 });
