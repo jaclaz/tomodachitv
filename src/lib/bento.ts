@@ -28,16 +28,16 @@ export function timeBreakdown(minutes: number): TimeBreakdown {
   };
 }
 
-interface Unit { emoji: string; minutes: number; text: (n: string) => string }
+interface Unit { icon: "ring" | "bolt" | "plane" | "orbit" | "ball" | "book" | "box"; minutes: number; text: (n: string) => string }
 
 const UNITS: Unit[] = [
-  { emoji: "💍", minutes: 686, text: (n) => `The extended Lord of the Rings trilogy ${n} times in a row` },
-  { emoji: "⚡", minutes: 1179, text: (n) => `All 8 Harry Potter films ${n} times` },
-  { emoji: "✈️", minutes: 780, text: (n) => `${n} direct flights Rome → Tokyo` },
-  { emoji: "🛰️", minutes: 92, text: (n) => `${n} orbits of the ISS around Earth` },
-  { emoji: "⚽", minutes: 105, text: (n) => `${n} full football matches, stoppage time included` },
-  { emoji: "📚", minutes: 480, text: (n) => `Reading ${n} average-length novels` },
-  { emoji: "🍙", minutes: 30, text: (n) => `Carefully preparing ${n} bento boxes` },
+  { icon: "ring", minutes: 686, text: (n) => `The extended Lord of the Rings trilogy ${n} times in a row` },
+  { icon: "bolt", minutes: 1179, text: (n) => `All 8 Harry Potter films ${n} times` },
+  { icon: "plane", minutes: 780, text: (n) => `${n} direct flights Rome → Tokyo` },
+  { icon: "orbit", minutes: 92, text: (n) => `${n} orbits of the ISS around Earth` },
+  { icon: "ball", minutes: 105, text: (n) => `${n} full football matches, stoppage time included` },
+  { icon: "book", minutes: 480, text: (n) => `Reading ${n} average-length novels` },
+  { icon: "box", minutes: 30, text: (n) => `Carefully preparing ${n} bento boxes` },
 ];
 
 /** Comparisons whose count is at least 1, most "tangible" (smallest count ≥ 1) first. */
@@ -48,6 +48,11 @@ export function timeComparisons(minutes: number, max = 3) {
     .slice(0, max)
     .map(({ u, count }) => {
       const n = count >= 10 ? Math.round(count).toLocaleString("en-US") : (Math.round(count * 10) / 10).toString();
-      return { emoji: u.emoji, text: u.text(n), count };
+      return { icon: u.icon, text: u.text(n), count };
     });
+}
+
+/** A day with more than 60 episodes or 24h of content can't be real viewing: it was logged in bulk (import or "mark all"). */
+export function isBulkDay(episodes: number, minutes: number) {
+  return episodes > 60 || minutes > 1440;
 }

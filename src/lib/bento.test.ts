@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { timeBreakdown, timeComparisons } from "./bento";
+import { isBulkDay, timeBreakdown, timeComparisons } from "./bento";
 
 describe("bento time", () => {
   it("breaks minutes into hours, days, months and % of year", () => {
@@ -16,5 +16,13 @@ describe("bento time", () => {
   });
   it("gives no comparison under 30 minutes", () => {
     expect(timeComparisons(20)).toEqual([]);
+  });
+});
+
+describe("bulk days", () => {
+  it("flags days logged in bulk", () => {
+    expect(isBulkDay(4565, 100000)).toBe(true);
+    expect(isBulkDay(10, 1500)).toBe(true);
+    expect(isBulkDay(12, 500)).toBe(false);
   });
 });

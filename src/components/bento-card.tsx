@@ -17,7 +17,7 @@ export function BentoCard({ compact = false, onNavigate }: { compact?: boolean; 
         </p>
         <p className={`font-display font-extrabold leading-none ${compact ? "mt-2 text-3xl" : "mt-3 text-5xl sm:text-6xl"}`}>{year}</p>
         <p className={`${compact ? "mt-1 text-xs" : "mt-2 text-sm sm:text-base"} font-medium`}>
-          {compact ? "Your year on screen 🍙" : "Your year in shows & movies is ready. Open your bento 🍙"}
+          {compact ? "Your year on screen" : "Your year in shows & movies is ready. Open your bento"}
         </p>
       </div>
     </Link>

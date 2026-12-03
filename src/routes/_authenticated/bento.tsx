@@ -1,7 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { X, Pause, Play, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, Pause, Play, ChevronLeft, ChevronRight, Gem, Zap, Plane, Orbit, Trophy, BookOpen, Box as BoxIcon } from "lucide-react";
+
+const ICONS = { ring: Gem, bolt: Zap, plane: Plane, orbit: Orbit, ball: Trophy, book: BookOpen, box: BoxIcon } as const;
 import { getBento, type BentoData } from "@/lib/bento.functions";
 import { timeBreakdown, timeComparisons } from "@/lib/bento";
 
@@ -30,7 +32,7 @@ function BentoPage() {
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-bento-ink">
       {isLoading || !data ? (
         <div className="text-center text-bento-cream">
-          <p className="bento-spin mx-auto text-6xl">🍙</p>
+          <div className="bento-spin mx-auto h-16 w-16 rounded-[38%] bg-bento-gradient" />
           <p className="mt-4 font-display text-lg">{isError ? "Couldn't prepare your bento." : "Packing your bento…"}</p>
           {isError && <button onClick={close} className="mt-4 underline">Back home</button>}
         </div>
@@ -49,10 +51,10 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
     key: "intro", bg: "bg-bento-gradient",
     content: (
       <div className="flex h-full flex-col justify-between">
-        <p className="slide-k text-sm font-bold uppercase tracking-[0.3em]">Tomodachi Bento</p>
+        <p className="bento-rise text-sm font-bold uppercase tracking-[0.3em]">Tomodachi Bento</p>
         <div>
-          <p className="bento-pop font-display text-[7rem] font-black leading-none sm:text-[9rem]">{d.year}</p>
-          <p className="bento-pop mt-4 text-2xl font-bold" style={{ animationDelay: ".2s" }}>You watched. We packed it into a bento. 🍙</p>
+          <p className="bento-rise font-display text-[7rem] font-black leading-none sm:text-[9rem]">{d.year}</p>
+          <p className="bento-pop mt-4 text-2xl font-bold" style={{ animationDelay: ".2s" }}>You watched. We packed it into a bento.</p>
         </div>
         <div className="relative z-20 flex flex-wrap gap-2" onClick={(e) => e.stopPropagation()}>
           {d.years.slice(0, 6).map((y) => (
@@ -71,7 +73,7 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
   s.push({ key: "time", bg: "bg-bento-ink", content: (
     <Center>
       <p className="text-lg font-bold text-bento-lime">This year you spent</p>
-      <p className="bento-pop font-display text-7xl font-black text-bento-pink sm:text-8xl">{fmt(Math.round(t.hours))}</p>
+      <p className="bento-pop font-display text-7xl font-black text-bento-pink sm:text-8xl"><CountUp value={Math.round(t.hours)} /></p>
       <p className="text-2xl font-bold">hours watching</p>
       <div className="mt-8 grid grid-cols-3 gap-3">
         {[[fmt(t.minutes), "minutes"], [String(t.days), "days"], [String(t.months), "months"]].map(([v, l], i) => (
@@ -81,15 +83,16 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
         ))}
       </div>
       <p className="mt-6 text-lg">That's <b className="text-bento-lime">{t.percentOfYear}%</b> of your whole year.</p>
+      {d.excludedBulk > 0 && <p className="mt-4 max-w-xs text-xs opacity-70">{fmt(d.excludedBulk)} titles logged in bulk (imports or "mark all") without a real date aren't counted.</p>}
     </Center>
   ) });
   if (comps.length) s.push({ key: "comp", bg: "bg-bento-lime text-bento-ink", content: (
     <Center>
-      <p className="font-display text-4xl font-black">In that time you could have watched…</p>
+      <p className="bento-rise font-display text-4xl font-black">In that time you could have watched…</p>
       <div className="mt-8 space-y-4">
         {comps.map((c, i) => (
           <div key={c.text} className="bento-pop flex items-center gap-4 rounded-2xl bg-bento-ink p-4 text-left text-bento-cream" style={{ animationDelay: `${0.2 + i * 0.25}s` }}>
-            <span className="text-4xl">{c.emoji}</span><span className="text-lg font-bold">{c.text}</span>
+            {(() => { const I = ICONS[c.icon]; return <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-bento-lime text-bento-ink"><I className="h-6 w-6" /></span>; })()}<span className="text-lg font-bold">{c.text}</span>
           </div>
         ))}
       </div>
@@ -103,7 +106,7 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
   ) });
   if (d.topGenres.length) s.push({ key: "genres", bg: "bg-bento-cream text-bento-ink", content: (
     <div className="flex h-full flex-col justify-center">
-      <p className="text-lg font-bold">My top genres</p>
+      <p className="bento-rise text-lg font-bold">My top genres</p>
       <ol className="mt-6 space-y-3">
         {d.topGenres.map((g, i) => (
           <li key={g.name} className="bento-pop flex items-baseline gap-4" style={{ animationDelay: `${i * 0.15}s` }}>
@@ -118,13 +121,13 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
     <Center>
       {d.topMonth && <>
         <p className="text-lg font-bold text-bento-lime">Your busiest month</p>
-        <p className="bento-pop font-display text-6xl font-black">{MONTHS[d.topMonth.month]}</p>
+        <p className="bento-rise font-display text-6xl font-black">{MONTHS[d.topMonth.month]}</p>
         <p className="mt-2 text-lg">{fmt(Math.round(d.topMonth.minutes / 60))} hours on screen</p>
       </>}
       {d.topDay && <div className="bento-pop mt-10 rounded-2xl bg-bento-ink/40 p-5" style={{ animationDelay: ".3s" }}>
         <p className="text-sm font-bold uppercase tracking-widest">Biggest binge day</p>
         <p className="mt-1 font-display text-3xl font-black">{new Date(d.topDay.date).toLocaleDateString("en-US", { month: "long", day: "numeric" })}</p>
-        <p className="mt-1">{fmt(d.topDay.minutes)} minutes{d.topDay.episodes ? ` · ${d.topDay.episodes} episodes` : ""} 😮</p>
+        <p className="mt-1">{fmt(d.topDay.minutes)} minutes{d.topDay.episodes ? ` · ${d.topDay.episodes} episodes` : ""}</p>
       </div>}
     </Center>
   ) });
@@ -138,14 +141,14 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
         {d.topShows[0] && <Box className="col-span-2 bg-bento-ink/50" label="Top show" value={d.topShows[0].title} small />}
         {d.topGenres[0] && <Box className="col-span-2 bg-bento-ink/50" label="Top genre" value={d.topGenres[0].name} small />}
       </div>
-      <p className="mt-6 text-center text-sm font-bold">tomodachitv.lovable.app 🍙</p>
+      <p className="mt-6 text-center text-sm font-bold">tomodachitv.lovable.app</p>
     </div>
   ) });
   return s;
 }
 
 function Box({ label, value, className, small }: { label: string; value: string; className?: string; small?: boolean }) {
-  return <div className={`bento-pop rounded-2xl p-4 ${className ?? ""}`}><p className="text-xs font-bold uppercase tracking-widest opacity-80">{label}</p><p className={`truncate font-display font-black ${small ? "text-2xl" : "text-4xl"}`}>{value}</p></div>;
+  return <div className={`bento-pop rounded-2xl p-4 ${className ?? ""}`}><p className="text-xs font-bold uppercase tracking-widest opacity-80">{label}</p><p className={`truncate font-display font-black ${small ? "text-2xl" : "text-4xl"}`}>{/^[\d,]+$/.test(value) ? <CountUp value={Number(value.replace(/,/g, ""))} /> : value}</p></div>;
 }
 function Center({ children }: { children: ReactNode }) {
   return <div className="flex h-full flex-col items-center justify-center text-center">{children}</div>;
@@ -154,8 +157,8 @@ function TopList({ kicker, sub, items }: { kicker: string; sub: string; items: {
   const [first, ...rest] = items;
   return (
     <div className="flex h-full flex-col justify-center">
-      <p className="text-lg font-bold">{kicker}</p>
-      <div className="bento-pop mt-4 flex items-end gap-4">
+      <p className="bento-rise text-lg font-bold">{kicker}</p>
+      <div className="bento-flip mt-4 flex items-end gap-4">
         {first.poster_path && <img src={`${IMG}/w342${first.poster_path}`} alt="" className="w-32 rotate-[-4deg] rounded-xl shadow-2xl sm:w-40" />}
         <div className="min-w-0"><p className="font-display text-5xl font-black">1</p><p className="font-display text-2xl font-black leading-tight">{first.title}</p><p className="text-sm opacity-90">{first.meta}</p></div>
       </div>
@@ -208,6 +211,8 @@ function Stories({ data, onClose, onYear }: { data: BentoData; onClose: () => vo
       >
         {slide.image && <img src={`${IMG}/w780${slide.image}`} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-25 blur-sm" />}
         <div className="bento-spin pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-[38%] border-[18px] border-current opacity-10" />
+        <div className="bento-drift pointer-events-none absolute -bottom-20 -left-16 h-56 w-56 rounded-full bg-current opacity-[0.07]" />
+        <div className="bento-drift pointer-events-none absolute bottom-1/3 right-6 h-16 w-16 rotate-12 rounded-2xl border-4 border-current opacity-10" style={{ animationDelay: "-3s" }} />
         <div className="absolute inset-x-3 top-3 z-30 flex gap-1">
           {slides.map((s, idx) => (
             <div key={s.key} className="h-1 flex-1 overflow-hidden rounded-full bg-current/25">
@@ -225,11 +230,23 @@ function Stories({ data, onClose, onYear }: { data: BentoData; onClose: () => vo
         </div>
         <button aria-label="Previous" className="absolute inset-y-0 left-0 z-10 w-1/3 cursor-default" onClick={prev} />
         <button aria-label="Next" className="absolute inset-y-0 right-0 z-10 w-2/3 cursor-default" onClick={next} />
-        <div key={slide.key} className="pointer-events-none relative z-0 h-full px-7 pb-10 pt-16 [&_button]:pointer-events-auto">
+        <div key={slide.key} className="bento-enter pointer-events-none relative z-0 h-full px-7 pb-10 pt-16 [&_button]:pointer-events-auto">
           {slide.content}
         </div>
       </div>
       <button aria-label="Next slide" onClick={next} className="hidden h-12 w-12 items-center justify-center rounded-full bg-bento-cream/10 text-bento-cream hover:bg-bento-cream/20 sm:flex"><ChevronRight /></button>
     </div>
   );
+}
+
+function CountUp({ value }: { value: number }) {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setV(value); return; }
+    let raf = 0; const start = performance.now(); const dur = 1400;
+    const tick = (now: number) => { const p = Math.min(1, (now - start) / dur); setV(Math.round(value * (1 - Math.pow(1 - p, 4)))); if (p < 1) raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return <>{fmt(v)}</>;
 }

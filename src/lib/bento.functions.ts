@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { TMDB_GENRES } from "./bento";
+import { TMDB_GENRES, isBulkDay } from "./bento";
 
 export interface BentoTitle { tmdb_id: number; title: string; poster_path: string | null; backdrop_path: string | null; count: number; minutes: number }
 export interface BentoData {
@@ -16,6 +16,7 @@ export interface BentoData {
   topGenres: { name: string; minutes: number }[];
   topMonth: { month: number; minutes: number } | null;
   topDay: { date: string; minutes: number; episodes: number } | null;
+  excludedBulk: number;
 }
 
 
@@ -42,12 +43,21 @@ export const getBento = createServerFn({ method: "POST" })
 
     type Ep = { tmdb_id: number; runtime_minutes: number | null; watched_at: string };
     type Mv = { tmdb_id: number; title: string | null; runtime_minutes: number | null; watched_at: string };
-    const [eps, mvs, firstEp, firstMv] = await Promise.all([
+    const [epsRaw, mvsRaw, firstEp, firstMv] = await Promise.all([
       pageAll<Ep>("watched_episodes", "tmdb_id, runtime_minutes, watched_at"),
       pageAll<Mv>("watched_movies", "tmdb_id, title, runtime_minutes, watched_at"),
       sb.from("watched_episodes").select("watched_at").eq("user_id", uid).order("watched_at").limit(1),
       sb.from("watched_movies").select("watched_at").eq("user_id", uid).order("watched_at").limit(1),
     ]);
+
+    const dayStats = new Map<string, { n: number; m: number }>();
+    for (const e of [...epsRaw, ...mvsRaw]) {
+      const k = e.watched_at.slice(0, 10); const v = dayStats.get(k) ?? { n: 0, m: 0 }; v.n++; v.m += e.runtime_minutes ?? 0; dayStats.set(k, v);
+    }
+    const bulk = new Set([...dayStats].filter(([, v]) => isBulkDay(v.n, v.m)).map(([k]) => k));
+    const eps = epsRaw.filter((e) => !bulk.has(e.watched_at.slice(0, 10)));
+    const mvs = mvsRaw.filter((e) => !bulk.has(e.watched_at.slice(0, 10)));
+    const excludedBulk = epsRaw.length + mvsRaw.length - eps.length - mvs.length;
 
     const nowY = new Date().getUTCFullYear();
     const firsts = [firstEp.data?.[0]?.watched_at, firstMv.data?.[0]?.watched_at].filter(Boolean) as string[];
@@ -118,6 +128,7 @@ export const getBento = createServerFn({ method: "POST" })
       topMovies: topMovieIds.map(([id, v]) => mk("movie", id, v)),
       topGenres: [...genre.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, minutes]) => ({ name, minutes })),
       topMonth: maxMonth > 0 ? { month: months.indexOf(maxMonth), minutes: maxMonth } : null,
+      excludedBulk,
       topDay: topDayE ? { date: topDayE[0], ...topDayE[1] } : null,
     };
   });
