@@ -82,12 +82,29 @@ export function ChatGroupSettings({
   }
 
   return (
-    <div className="flex gap-1">
-      <Button type="button" size="sm" variant="ghost" className="gap-1" onClick={() => setEditing(true)}>
-        <Pencil className="h-3.5 w-3.5" /> Rename
+    <div className="flex items-center gap-0.5">
+      <Button
+        type="button"
+        size="icon"
+        variant="ghost"
+        className="h-6 w-6 text-muted-foreground hover:text-foreground [&_svg]:h-3 [&_svg]:w-3"
+        title="Rename group"
+        aria-label="Rename group"
+        onClick={() => setEditing(true)}
+      >
+        <Pencil />
       </Button>
-      <Button type="button" size="sm" variant="ghost" className="gap-1" disabled={photo.isPending} onClick={() => fileRef.current?.click()}>
-        {photo.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />} Photo
+      <Button
+        type="button"
+        size="icon"
+        variant="ghost"
+        className="h-6 w-6 text-muted-foreground hover:text-foreground [&_svg]:h-3 [&_svg]:w-3"
+        title="Change group photo"
+        aria-label="Change group photo"
+        disabled={photo.isPending}
+        onClick={() => fileRef.current?.click()}
+      >
+        {photo.isPending ? <Loader2 className="animate-spin" /> : <Camera />}
       </Button>
       <input
         ref={fileRef}
