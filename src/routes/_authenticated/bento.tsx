@@ -77,7 +77,7 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
       <p className="text-2xl font-bold">hours watching</p>
       <div className="mt-8 grid grid-cols-3 gap-3">
         {[[fmt(t.minutes), "minutes"], [String(t.days), "days"], [String(t.months), "months"]].map(([v, l], i) => (
-          <div key={l} className="bento-pop rounded-2xl bg-bento-violet/60 p-3" style={{ animationDelay: `${0.3 + i * 0.15}s` }}>
+          <div key={l} className="bento-pop rounded-2xl bg-bento-violet/60 p-3" style={{ animationDelay: `${0.3 + i * 0.06}s` }}>
             <p className="font-display text-2xl font-black">{v}</p><p className="text-xs uppercase tracking-widest">{l}</p>
           </div>
         ))}
@@ -91,7 +91,7 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
       <p className="bento-rise font-display text-4xl font-black">In that time you could have watched…</p>
       <div className="mt-8 space-y-4">
         {comps.map((c, i) => (
-          <div key={c.text} className="bento-pop flex items-center gap-4 rounded-2xl bg-bento-ink p-4 text-left text-bento-cream" style={{ animationDelay: `${0.2 + i * 0.25}s` }}>
+          <div key={c.text} className="bento-pop flex items-center gap-4 rounded-2xl bg-bento-ink p-4 text-left text-bento-cream" style={{ animationDelay: `${0.2 + i * 0.06}s` }}>
             {(() => { const I = ICONS[c.icon]; return <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-bento-lime text-bento-ink"><I className="h-6 w-6" /></span>; })()}<span className="text-lg font-bold">{c.text}</span>
           </div>
         ))}
@@ -109,13 +109,29 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
       <p className="bento-rise text-lg font-bold">My top genres</p>
       <ol className="mt-6 space-y-3">
         {d.topGenres.map((g, i) => (
-          <li key={g.name} className="bento-pop flex items-baseline gap-4" style={{ animationDelay: `${i * 0.15}s` }}>
+          <li key={g.name} className="bento-pop flex items-baseline gap-4" style={{ animationDelay: `${i * 0.06}s` }}>
             <span className="font-display text-3xl font-black">{i + 1}</span>
             <span className={`rounded-md bg-bento-ink px-3 py-1 font-display font-black text-bento-cream ${i === 0 ? "text-5xl" : "text-3xl"}`}>{g.name}</span>
           </li>
         ))}
       </ol>
     </div>
+  ) });
+  if (d.rewatches.count > 0) s.push({ key: "rewatch", bg: "bg-bento-ink", content: (
+    <Center>
+      <p className="bento-rise text-lg font-bold text-bento-lime">Some stories deserve a second round</p>
+      <p className="bento-pop font-display text-8xl font-black text-bento-orange"><CountUp value={d.rewatches.count} /></p>
+      <p className="text-2xl font-bold">rewatches · {fmt(Math.round(d.rewatches.minutes / 60))}h</p>
+      <div className="mt-8 flex justify-center gap-3">
+        {d.rewatches.top.map((r, i) => (
+          <div key={`${r.media_type}-${r.tmdb_id}`} className="bento-pop w-24" style={{ animationDelay: `${0.25 + i * 0.06}s` }}>
+            {r.poster_path ? <img src={`${IMG}/w185${r.poster_path}`} alt="" className="aspect-[2/3] w-full rounded-xl object-cover" /> : <div className="aspect-[2/3] rounded-xl bg-bento-violet" />}
+            <p className="mt-2 truncate text-xs font-bold">{r.title}</p>
+            <p className="text-xs opacity-70">{r.times}×</p>
+          </div>
+        ))}
+      </div>
+    </Center>
   ) });
   if (d.topMonth || d.topDay) s.push({ key: "peak", bg: "bg-bento-violet", content: (
     <Center>
@@ -138,8 +154,10 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
         <Box className="col-span-2 bg-bento-ink text-bento-cream" label="Hours watched" value={fmt(Math.round(t.hours))} />
         <Box className="bg-bento-lime text-bento-ink" label="Episodes" value={fmt(d.episodes)} />
         <Box className="bg-bento-cream text-bento-ink" label="Movies" value={fmt(d.movies)} />
-        {d.topShows[0] && <Box className="col-span-2 bg-bento-ink/50" label="Top show" value={d.topShows[0].title} small />}
-        {d.topGenres[0] && <Box className="col-span-2 bg-bento-ink/50" label="Top genre" value={d.topGenres[0].name} small />}
+        {d.topShows[0] && <PosterBox label="Top show" item={d.topShows[0]} />}
+        {d.topMovies[0] && <PosterBox label="Top movie" item={d.topMovies[0]} />}
+        {d.rewatches.count > 0 && <Box className="bg-bento-orange text-bento-ink" label="Rewatches" value={fmt(d.rewatches.count)} />}
+        {d.topGenres[0] && <Box className={`${d.rewatches.count > 0 ? "" : "col-span-2 "}bg-bento-ink/50`} label="Top genre" value={d.topGenres[0].name} small />}
       </div>
       <p className="mt-6 text-center text-sm font-bold">tomodachitv.lovable.app</p>
     </div>
@@ -147,6 +165,14 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
   return s;
 }
 
+function PosterBox({ label, item }: { label: string; item: { title: string; poster_path: string | null } }) {
+  return (
+    <div className="bento-pop flex min-w-0 gap-3 rounded-2xl bg-bento-ink/50 p-3">
+      {item.poster_path && <img src={`${IMG}/w154${item.poster_path}`} alt="" className="h-20 w-14 shrink-0 rounded-lg object-cover" />}
+      <div className="min-w-0"><p className="text-xs font-bold uppercase tracking-widest opacity-80">{label}</p><p className="line-clamp-3 font-display text-base font-black leading-tight">{item.title}</p></div>
+    </div>
+  );
+}
 function Box({ label, value, className, small }: { label: string; value: string; className?: string; small?: boolean }) {
   return <div className={`bento-pop rounded-2xl p-4 ${className ?? ""}`}><p className="text-xs font-bold uppercase tracking-widest opacity-80">{label}</p><p className={`truncate font-display font-black ${small ? "text-2xl" : "text-4xl"}`}>{/^[\d,]+$/.test(value) ? <CountUp value={Number(value.replace(/,/g, ""))} /> : value}</p></div>;
 }
@@ -164,7 +190,7 @@ function TopList({ kicker, sub, items }: { kicker: string; sub: string; items: {
       </div>
       <ol className="mt-6 space-y-2">
         {rest.map((x, i) => (
-          <li key={x.tmdb_id} className="bento-pop flex items-center gap-3 rounded-xl bg-bento-ink/35 p-2" style={{ animationDelay: `${0.3 + i * 0.12}s` }}>
+          <li key={x.tmdb_id} className="bento-pop flex items-center gap-3 rounded-xl bg-bento-ink/35 p-2" style={{ animationDelay: `${0.3 + i * 0.06}s` }}>
             <span className="w-6 text-center font-display text-xl font-black">{i + 2}</span>
             {x.poster_path && <img src={`${IMG}/w92${x.poster_path}`} alt="" className="h-12 w-8 rounded object-cover" />}
             <span className="min-w-0 flex-1 truncate font-bold">{x.title}</span>

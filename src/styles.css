@@ -200,19 +200,19 @@
   --color-bento-cream: var(--bento-cream);
 }
 @utility bg-bento-gradient { background-image: var(--gradient-bento); }
-@keyframes bento-pop { from { opacity: 0; transform: translateY(24px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes bento-pop { from { opacity: 0; transform: translateY(12px) scale(.95); } to { opacity: 1; transform: none; } }
 @keyframes bento-spin { to { transform: rotate(360deg); } }
 @keyframes bento-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.bento-pop { animation: bento-pop .7s cubic-bezier(.2,.8,.2,1) both; }
+.bento-pop { animation: bento-pop .5s cubic-bezier(.23,1,.32,1) both; }
 .bento-spin { animation: bento-spin 18s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .bento-pop, .bento-spin { animation: none; } }
 
-@keyframes bento-rise { from { opacity: 0; transform: translateY(40px) skewY(4deg); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes bento-rise { from { opacity: 0; transform: translateY(20px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes bento-enter { from { clip-path: circle(0% at 70% 30%); } to { clip-path: circle(150% at 70% 30%); } }
-@keyframes bento-flip { from { opacity: 0; transform: perspective(800px) rotateY(-35deg) translateX(-30px); } to { opacity: 1; transform: none; } }
+@keyframes bento-flip { from { opacity: 0; transform: perspective(800px) rotateY(-20deg) translateX(-16px); } to { opacity: 1; transform: none; } }
 @keyframes bento-drift { 0%,100% { transform: translate(0,0) rotate(0); } 50% { transform: translate(24px,-18px) rotate(20deg); } }
-.bento-rise { animation: bento-rise .9s cubic-bezier(.16,1,.3,1) both; }
-.bento-enter { animation: bento-enter .8s cubic-bezier(.65,0,.35,1) both; }
-.bento-flip { animation: bento-flip .9s cubic-bezier(.16,1,.3,1) .15s both; }
+.bento-rise { animation: bento-rise .6s cubic-bezier(.23,1,.32,1) both; }
+.bento-enter { animation: bento-enter .55s cubic-bezier(.77,0,.175,1) both; }
+.bento-flip { animation: bento-flip .6s cubic-bezier(.16,1,.3,1) .15s both; }
 .bento-drift { animation: bento-drift 9s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .bento-rise, .bento-enter, .bento-flip, .bento-drift { animation: none; } }

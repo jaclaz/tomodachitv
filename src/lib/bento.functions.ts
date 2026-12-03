@@ -17,6 +17,7 @@ export interface BentoData {
   topMonth: { month: number; minutes: number } | null;
   topDay: { date: string; minutes: number; episodes: number } | null;
   excludedBulk: number;
+  rewatches: { count: number; minutes: number; top: { tmdb_id: number; media_type: string; title: string; poster_path: string | null; times: number }[] };
 }
 
 
@@ -58,6 +59,18 @@ export const getBento = createServerFn({ method: "POST" })
     const eps = epsRaw.filter((e) => !bulk.has(e.watched_at.slice(0, 10)));
     const mvs = mvsRaw.filter((e) => !bulk.has(e.watched_at.slice(0, 10)));
     const excludedBulk = epsRaw.length + mvsRaw.length - eps.length - mvs.length;
+
+    const { data: rw } = await sb.from("rewatches").select("media_type, tmdb_id, title, poster_path, minutes")
+      .eq("user_id", uid).gte("created_at", from).lt("created_at", to).limit(2000);
+    const rwMap = new Map<string, { tmdb_id: number; media_type: string; title: string; poster_path: string | null; times: number }>();
+    let rwMinutes = 0;
+    for (const r of rw ?? []) {
+      rwMinutes += r.minutes ?? 0;
+      const k = `${r.media_type}:${r.tmdb_id}`;
+      const v = rwMap.get(k) ?? { tmdb_id: r.tmdb_id, media_type: r.media_type, title: r.title ?? "Untitled", poster_path: r.poster_path, times: 0 };
+      v.times++; rwMap.set(k, v);
+    }
+    const rewatches = { count: rw?.length ?? 0, minutes: rwMinutes, top: [...rwMap.values()].sort((a, b) => b.times - a.times).slice(0, 3) };
 
     const nowY = new Date().getUTCFullYear();
     const firsts = [firstEp.data?.[0]?.watched_at, firstMv.data?.[0]?.watched_at].filter(Boolean) as string[];
@@ -128,7 +141,7 @@ export const getBento = createServerFn({ method: "POST" })
       topMovies: topMovieIds.map(([id, v]) => mk("movie", id, v)),
       topGenres: [...genre.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, minutes]) => ({ name, minutes })),
       topMonth: maxMonth > 0 ? { month: months.indexOf(maxMonth), minutes: maxMonth } : null,
-      excludedBulk,
+      excludedBulk, rewatches,
       topDay: topDayE ? { date: topDayE[0], ...topDayE[1] } : null,
     };
   });
