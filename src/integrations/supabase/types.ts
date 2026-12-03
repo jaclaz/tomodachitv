@@ -21,6 +21,7 @@ export type Database = {
           tmdb_id: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           dropped_at?: string
           id?: string
@@ -45,6 +46,7 @@ export type Database = {
           tmdb_id: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           id?: string
@@ -72,6 +74,7 @@ export type Database = {
           following_id: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           follower_id: string
@@ -86,6 +89,55 @@ export type Database = {
         }
         Relationships: []
       }
+      friend_group_members: {
+        Row: {
+          group_id: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          group_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          group_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friend_group_members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "friend_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      friend_groups: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          owner_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string
+        }
+        Relationships: []
+      }
       list_saves: {
         Row: {
           created_at: string
@@ -93,6 +145,7 @@ export type Database = {
           list_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -130,6 +183,7 @@ export type Database = {
           updated_at: string
           vote_average: number | null
         }
+        ComputedFields: never
         Insert: {
           backdrop_path?: string | null
           episode_count_aired?: number | null
@@ -167,15 +221,18 @@ export type Database = {
           moderation: boolean
           new_episodes: boolean
           new_releases: boolean
+          recommendations: boolean
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           follows?: boolean
           moderation?: boolean
           new_episodes?: boolean
           new_releases?: boolean
+          recommendations?: boolean
           updated_at?: string
           user_id: string
         }
@@ -185,6 +242,7 @@ export type Database = {
           moderation?: boolean
           new_episodes?: boolean
           new_releases?: boolean
+          recommendations?: boolean
           updated_at?: string
           user_id?: string
         }
@@ -203,6 +261,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -247,6 +306,7 @@ export type Database = {
           watched_at: string | null
           year: number | null
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           created_at?: string
@@ -298,6 +358,7 @@ export type Database = {
           source: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           action_taken?: string | null
           admin_notes?: string | null
@@ -340,6 +401,7 @@ export type Database = {
           updated_at: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           banner_url?: string | null
@@ -372,6 +434,7 @@ export type Database = {
           tmdb_id: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -388,6 +451,106 @@ export type Database = {
         }
         Relationships: []
       }
+      recommendation_messages: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          sender_id: string
+          thread_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          sender_id: string
+          thread_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          sender_id?: string
+          thread_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recommendation_messages_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "recommendation_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recommendation_participants: {
+        Row: {
+          id: string
+          last_read_at: string
+          thread_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          last_read_at?: string
+          thread_id: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          last_read_at?: string
+          thread_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recommendation_participants_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "recommendation_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recommendation_threads: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          last_message_at: string
+          media_type: string
+          participant_key: string
+          poster_path: string | null
+          title: string
+          tmdb_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          last_message_at?: string
+          media_type: string
+          participant_key: string
+          poster_path?: string | null
+          title: string
+          tmdb_id: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          last_message_at?: string
+          media_type?: string
+          participant_key?: string
+          poster_path?: string | null
+          title?: string
+          tmdb_id?: number
+        }
+        Relationships: []
+      }
       rewatches: {
         Row: {
           created_at: string
@@ -401,6 +564,7 @@ export type Database = {
           tmdb_id: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           episodes_count?: number
@@ -438,6 +602,7 @@ export type Database = {
           user_id: string
           weight: number
         }
+        ComputedFields: never
         Insert: {
           country_code?: string | null
           created_at?: string
@@ -470,6 +635,7 @@ export type Database = {
           title: string
           tmdb_id: number
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           id?: string
@@ -508,6 +674,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -540,6 +707,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -571,6 +739,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -596,6 +765,7 @@ export type Database = {
           user_id: string
           watched_at: string
         }
+        ComputedFields: never
         Insert: {
           episode_name?: string | null
           episode_number: number
@@ -627,6 +797,7 @@ export type Database = {
           user_id: string
           watched_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           runtime_minutes?: number | null
@@ -659,6 +830,7 @@ export type Database = {
           user_id: string
           vote_average: number | null
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           backdrop_path?: string | null
@@ -746,6 +918,7 @@ export type Database = {
         Args: { _follower: string; _following: string }
         Returns: boolean
       }
+      user_thread_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

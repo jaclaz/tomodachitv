@@ -29,6 +29,13 @@
       "when": 1795009256029,
       "tag": "0003_reopen_completed_shows_when_airing",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796290074249,
+      "tag": "0004_ratings_zero_and_recommendations",
+      "breakpoints": true
     }
   ]
 }

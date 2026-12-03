@@ -104,6 +104,7 @@ export type NotificationPreferences = {
   new_episodes: boolean;
   new_releases: boolean;
   moderation: boolean;
+  recommendations: boolean;
 };
 
 const DEFAULT_PREFS: NotificationPreferences = {
@@ -111,6 +112,7 @@ const DEFAULT_PREFS: NotificationPreferences = {
   new_episodes: true,
   new_releases: true,
   moderation: true,
+  recommendations: true,
 };
 
 export const getNotificationPreferences = createServerFn({ method: "GET" })
@@ -119,7 +121,7 @@ export const getNotificationPreferences = createServerFn({ method: "GET" })
     const { supabase, userId } = context;
     const { data, error } = await supabase
       .from("notification_preferences")
-      .select("follows, new_episodes, new_releases, moderation")
+      .select("follows, new_episodes, new_releases, moderation, recommendations")
       .eq("user_id", userId)
       .maybeSingle();
     if (error) throw new Error(error.message);
@@ -135,6 +137,7 @@ export const updateNotificationPreferences = createServerFn({ method: "POST" })
         new_episodes: z.boolean().optional(),
         new_releases: z.boolean().optional(),
         moderation: z.boolean().optional(),
+        recommendations: z.boolean().optional(),
       })
       .parse(data),
   )

@@ -23,6 +23,8 @@ import { FavoriteButton, AddToListButton } from "@/components/list-actions";
 import { SearchBar } from "@/components/search-bar";
 import { RelatedTitles } from "@/components/related-titles";
 import { RatingButton } from "@/components/rating-input";
+import { RecommendButton } from "@/components/recommend-button";
+import { TitleChats } from "@/components/recommendation-chat";
 import { RewatchButton } from "@/components/rewatch-button";
 
 
@@ -277,12 +279,20 @@ function MovieDetailPage() {
                 title={movie.title}
                 poster_path={movie.poster_path}
               />
+              <RecommendButton
+                media_type="movie"
+                tmdb_id={movie.id}
+                title={movie.title}
+                poster_path={movie.poster_path}
+              />
             </div>
           </div>
         </div>
       </section>
 
       <WatchProviders tmdbId={tmdbId} type="movie" />
+
+      <TitleChats media_type="movie" tmdb_id={tmdbId} />
 
       <CastList id={tmdbId} type="movie" />
 

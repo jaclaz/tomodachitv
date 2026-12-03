@@ -1,22 +1,27 @@
 # Voto 0, amici rapidi e "Consiglia" con chat
 
 ## 1. Voto 0
+
 - Il voto onigiri passa da 0.5–5.0 a 0–5.0: nuovo pulsante "0" (onigiri vuoto) a sinistra della fila, anche da tastiera (freccia sinistra/Home arriva a 0).
 - "0" è un voto reale, distinto da "nessun voto" (che si rimuove col tasto di cancellazione esistente).
 - 0 non conta come "mi piace" in raccomandazioni/trend (soglie ≥ 3.5 invariate).
 
 ## 2. Quick link agli amici (pagina Tomodachi)
+
 - Sotto la barra di ricerca, fila orizzontale di avatar (max 8) degli amici con cui interagisci di più; tocco → profilo.
 - Frequenza = consigli scambiati e messaggi in chat (ultimi 30 giorni, peso maggiore) + persone che segui con attività recente. Senza dati: amici seguiti più recenti.
 
 ## 3. "Consiglia" stile Spotify
+
 - Tasto "Consiglia" nella pagina di film e serie → finestra con ricerca amici (persone che segui o che ti seguono), selezione multipla, e gruppi salvati ("Crea gruppo" con nome e membri) riutilizzabili. Messaggio opzionale.
+- Il tasto usa l'icona per inviare invece che avere il testo, perché ci sono già troppi tasti
 - Invio crea una conversazione legata al titolo con quelle persone (se esiste già lo stesso gruppo per lo stesso titolo, si riusa).
 - Ogni destinatario riceve una notifica "X ti ha consigliato Y" (nuovo interruttore "Consigli" nelle preferenze notifiche).
 - Pagina Tomodachi: nuova sezione "Consigli" sopra il feed, con poster, chi l'ha mandato, anteprima ultimo messaggio e badge non letti; tocco → chat.
 - Chat: messaggi in tempo reale. Visibile anche dentro la pagina del film/serie, ma solo ai partecipanti della conversazione.
 
 ## Dettagli tecnici
+
 - Migration: vincolo `user_ratings.rating` → `rating >= 0`; aggiornare la validazione server del voto e `rating-input.tsx` (STEPS con 0).
 - Nuove tabelle (GRANT + RLS, `(select auth.uid())`, indici):
   - `friend_groups` (owner_id, name) + `friend_group_members` (group_id, user_id): solo il proprietario legge/scrive.

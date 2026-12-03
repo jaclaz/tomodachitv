@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { normalizeRating } from "./rating";
 
 export type RatingMediaKind = "movie" | "tv";
 
@@ -58,7 +59,7 @@ export const setRating = createServerFn({ method: "POST" })
     }) => input,
   )
   .handler(async ({ context, data }) => {
-    const rating = Math.round(Math.min(5, Math.max(0.5, data.rating)) * 2) / 2;
+    const rating = normalizeRating(data.rating);
     const { error } = await context.supabase.from("user_ratings").upsert(
       {
         user_id: context.userId,

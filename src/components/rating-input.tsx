@@ -18,6 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { RATING_STEPS } from "@/lib/rating";
 
 interface RatingInputProps {
   media_type: RatingMediaKind;
@@ -27,7 +28,7 @@ interface RatingInputProps {
   className?: string;
 }
 
-const STEPS = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
+const STEPS = RATING_STEPS;
 
 function fillFor(index: number, value: number): PopcornFill {
   const full = index + 1;
@@ -54,7 +55,7 @@ export function RatingInput({
   });
 
   const current =
-    ratings.find((r) => r.media_type === media_type && r.tmdb_id === tmdb_id)?.rating ?? 0;
+    ratings.find((r) => r.media_type === media_type && r.tmdb_id === tmdb_id)?.rating ?? null;
 
   const optimistic = (next: number | null) => {
     queryClient.setQueryData<UserRating[]>(["my-ratings"], (prev = []) => {
@@ -104,27 +105,28 @@ export function RatingInput({
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    const idx = STEPS.indexOf(current);
+    const idx = current == null ? -1 : STEPS.indexOf(current);
     if (e.key === "ArrowRight" || e.key === "ArrowUp") {
       e.preventDefault();
-      apply(STEPS[Math.min(STEPS.length - 1, idx + 1)] ?? 0.5);
+      apply(STEPS[Math.min(STEPS.length - 1, idx + 1)] ?? 0);
     } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
       e.preventDefault();
       if (idx <= 0) clearMutation.mutate();
       else apply(STEPS[idx - 1]);
     } else if (e.key === "Home") {
       e.preventDefault();
-      apply(0.5);
+      apply(0);
     } else if (e.key === "End") {
       e.preventDefault();
       apply(5);
-    } else if (e.key === "Delete" || e.key === "Backspace" || e.key === "0") {
+    } else if (e.key === "Delete" || e.key === "Backspace") {
       e.preventDefault();
       clearMutation.mutate();
     }
   };
 
-  const display = hover ?? current;
+  const display = hover ?? current ?? 0;
+  const rated = current != null;
 
   return (
     <div className={cn("flex items-center gap-2", className)}>
@@ -135,14 +137,27 @@ export function RatingInput({
         aria-label="Your score"
         aria-valuemin={0}
         aria-valuemax={5}
-        aria-valuenow={current}
+        aria-valuenow={current ?? undefined}
         aria-valuetext={
-          current > 0 ? `${current} out of 5 onigiri` : "Not rated"
+          rated ? `${current} out of 5 onigiri` : "Not rated"
         }
         onKeyDown={onKeyDown}
         onMouseLeave={() => setHover(null)}
         className="flex items-center gap-0.5 rounded-md p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="Rate 0 out of 5"
+          onMouseEnter={() => setHover(0)}
+          onClick={() => apply(0)}
+          className={cn(
+            "mr-1 h-6 min-w-6 cursor-pointer rounded-full border px-1 text-[11px] font-semibold transition-colors",
+            current === 0 && hover == null ? "border-score text-score" : "border-border text-muted-foreground hover:text-foreground",
+          )}
+        >
+          0
+        </button>
         {[0, 1, 2, 3, 4].map((i) => (
           <span key={i} className="relative inline-flex">
             <PopcornIcon
@@ -172,9 +187,9 @@ export function RatingInput({
         ))}
       </div>
       <span className="text-sm text-muted-foreground">
-        {current > 0 ? current.toFixed(1) : "Rate it"}
+        {rated ? current.toFixed(1) : "Rate it"}
       </span>
-      {current > 0 && (
+      {rated && (
         <button
           type="button"
           onClick={() => clearMutation.mutate()}
@@ -194,7 +209,7 @@ interface ScoreBadgeProps {
 
 /** Read-only compact display of a personal popcorn score. */
 export function ScoreBadge({ value, className }: ScoreBadgeProps) {
-  if (!value) return null;
+  if (value == null) return null;
   return (
     <span className={cn("flex items-center gap-1 text-primary", className)}>
       <PopcornIcon fill="full" className="h-3.5 w-3.5" />
@@ -226,7 +241,7 @@ export function RatingButton({
 
   const current =
     ratings.find((r) => r.media_type === media_type && r.tmdb_id === tmdb_id)
-      ?.rating ?? 0;
+      ?.rating ?? null;
 
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: ["my-ratings"] });
@@ -247,12 +262,12 @@ export function RatingButton({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant={current > 0 ? "secondary" : "outline"} className="gap-2">
+        <Button variant={current != null ? "secondary" : "outline"} className="gap-2">
           <span aria-hidden="true">🍙</span>
-          {current > 0 ? current.toFixed(1) : "Rate"}
+          {current != null ? current.toFixed(1) : "Rate"}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-40">
+      <DropdownMenuContent align="start" className="max-h-80 w-40 overflow-y-auto">
         <DropdownMenuLabel>Your score</DropdownMenuLabel>
         {[...STEPS].reverse().map((v) => (
           <DropdownMenuItem
@@ -264,7 +279,7 @@ export function RatingButton({
             {current === v && <span className="text-xs">✓</span>}
           </DropdownMenuItem>
         ))}
-        {current > 0 && (
+        {current != null && (
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => clearMutation.mutate()}>

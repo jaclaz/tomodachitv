@@ -1,10 +1,13 @@
 import { useState } from "react";
+import { getFrequentFriends, listMyThreads } from "@/lib/recommend.functions";
+import { ThreadChat, participantNames } from "@/components/recommendation-chat";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { getFollowingActivity, searchUsers } from "@/lib/social.functions";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Film, Search, Tv, Users } from "lucide-react";
+import { Film, MessageCircle, Search, Tv, Users } from "lucide-react";
 import { posterUrl } from "@/lib/tmdb";
 import { episodeRanges, groupFollowingActivity } from "@/lib/activity-groups";
 
@@ -31,6 +34,8 @@ function TomodachiPage() {
       </div>
 
       <FindFriends />
+
+      <Recommendations />
 
       <ActivityFeed />
     </div>
@@ -62,6 +67,8 @@ function FindFriends() {
           className="border-border bg-background pl-10"
         />
       </div>
+
+      <FrequentFriends />
 
       {!showResults ? (
         <p className="text-xs text-muted-foreground">Type at least 2 characters to search.</p>
@@ -189,6 +196,114 @@ function ActivityFeed() {
           ))}
         </ul>
       )}
+    </section>
+  );
+}
+
+function FrequentFriends() {
+  const { data: friends = [] } = useQuery({
+    queryKey: ["frequent-friends"],
+    queryFn: () => getFrequentFriends(),
+    staleTime: 5 * 60_000,
+  });
+  if (friends.length === 0) return null;
+  return (
+    <ul aria-label="Frequent friends" className="flex gap-3 overflow-x-auto pb-1">
+      {friends.map((f) => (
+        <li key={f.id} className="shrink-0">
+          <Link
+            to="/u/$username"
+            params={{ username: f.username }}
+            className="flex w-16 flex-col items-center gap-1 rounded-lg p-1 hover:bg-background"
+          >
+            <Avatar className="h-12 w-12 ring-2 ring-border">
+              <AvatarImage src={f.avatar_url ?? undefined} />
+              <AvatarFallback>{(f.display_name ?? f.username).slice(0, 2).toUpperCase()}</AvatarFallback>
+            </Avatar>
+            <span className="w-full truncate text-center text-[11px] text-muted-foreground">
+              {f.display_name ?? f.username}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Recommendations() {
+  const { data: threads = [], isLoading } = useQuery({
+    queryKey: ["rec-threads", "mine"],
+    queryFn: () => listMyThreads(),
+  });
+  const [openId, setOpenId] = useState<string | null>(null);
+  const open = threads.find((t) => t.id === openId) ?? null;
+  if (isLoading || threads.length === 0) return null;
+
+  return (
+    <section className="space-y-3">
+      <div className="flex items-center gap-2">
+        <MessageCircle className="h-4 w-4 text-muted-foreground" />
+        <h2 className="font-display text-lg font-semibold">Recommendations</h2>
+      </div>
+      <ul className="space-y-2">
+        {threads.map((t) => {
+          const sender = t.created_by === t.me ? null : t.participants.find((p) => p.id === t.created_by);
+          return (
+            <li key={t.id}>
+              <button
+                type="button"
+                onClick={() => setOpenId(t.id)}
+                className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border bg-surface p-3 text-left transition-colors hover:bg-card"
+              >
+                <div className="h-14 w-10 overflow-hidden rounded-md bg-muted">
+                  {t.poster_path && (
+                    <img decoding="async" src={posterUrl(t.poster_path)} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate text-sm">
+                    <span className="font-semibold text-foreground">
+                      {sender ? (sender.display_name ?? sender.username) : "You"}
+                    </span>{" "}
+                    <span className="text-muted-foreground">recommended</span>{" "}
+                    <span className="font-medium">{t.title}</span>
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    with {participantNames(t.participants)}
+                    {t.last_message ? ` · ${t.last_message.body}` : ""}
+                  </p>
+                </div>
+                {t.unread > 0 ? (
+                  <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">{t.unread}</span>
+                ) : (
+                  <span />
+                )}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <Dialog open={!!open} onOpenChange={(o) => !o && setOpenId(null)}>
+        <DialogContent className="sm:max-w-lg">
+          {open && (
+            <>
+              <DialogHeader>
+                <DialogTitle>
+                  <Link
+                    to={open.media_type === "movie" ? "/movie/$id" : "/serie/$id"}
+                    params={{ id: String(open.tmdb_id) }}
+                    className="hover:underline"
+                  >
+                    {open.title}
+                  </Link>
+                </DialogTitle>
+                <DialogDescription>With {participantNames(open.participants)}</DialogDescription>
+              </DialogHeader>
+              <ThreadChat thread={open} />
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

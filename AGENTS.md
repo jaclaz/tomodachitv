@@ -13,3 +13,5 @@
 - Recommendations use the weighted hybrid score in `recommendations.server.ts` (`recommendationScore`); co-watch peers come from the `get_cowatch_scores` RPC. Why: one tested scoring function keeps weights consistent.
 - Profile content reads use authenticated RLS against named profiles, independently of follow relationships; writes remain owner-only and private lists retain their visibility policies. Why: profile browsing and following for activity updates are separate capabilities.
 - Friend activity grouping is a pure presentation helper with range tests; profile and title links are separate siblings. Why: episode bursts stay compact without nested links or changes to underlying watch records.
+- Recommendation threads/participants are created only server-side with the admin client after checking recipients follow or are followed by the sender; clients may only read their threads (via `user_thread_ids()`), post messages and update their own read state. Why: participant lists can't be forged from the browser.
+- Ratings are 0–5 in half steps, normalized by `normalizeRating` in `src/lib/rating.ts`; `null` means unrated. Why: 0 is a real score.

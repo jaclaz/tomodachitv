@@ -20,6 +20,8 @@ import { FavoriteButton, AddToListButton } from "@/components/list-actions";
 import { SearchBar } from "@/components/search-bar";
 import { RelatedTitles } from "@/components/related-titles";
 import { RatingButton } from "@/components/rating-input";
+import { RecommendButton } from "@/components/recommend-button";
+import { TitleChats } from "@/components/recommendation-chat";
 import { RewatchButton } from "@/components/rewatch-button";
 
 
@@ -246,6 +248,12 @@ function SeriesDetailPage() {
                 title={series.title}
                 poster_path={series.poster_path}
               />
+              <RecommendButton
+                media_type="tv"
+                tmdb_id={series.id}
+                title={series.title}
+                poster_path={series.poster_path}
+              />
             </div>
           </div>
         </div>
@@ -254,6 +262,8 @@ function SeriesDetailPage() {
       <EpisodeList series={series} />
 
       <WatchProviders tmdbId={tmdbId} type="tv" />
+
+      <TitleChats media_type="tv" tmdb_id={tmdbId} />
 
       <CastList id={tmdbId} type="tv" />
 

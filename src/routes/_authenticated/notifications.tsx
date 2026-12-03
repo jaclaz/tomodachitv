@@ -61,6 +61,11 @@ const PREF_ITEMS: {
     description: "When a movie in your library comes out.",
   },
   {
+    key: "recommendations",
+    label: "Recommendations",
+    description: "When a friend recommends a movie or show to you.",
+  },
+  {
     key: "moderation",
     label: "Moderation alerts",
     description: "When a moderator takes action on your content.",
