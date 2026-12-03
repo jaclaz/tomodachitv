@@ -1,6 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { toBlob } from "html-to-image";
+import { Share2, Download } from "lucide-react";
+import { useRef } from "react";
 import { X, Pause, Play, ChevronLeft, ChevronRight, Gem, Zap, Plane, Orbit, Trophy, BookOpen, Box as BoxIcon, Sparkles, Clapperboard, Film, Tv, Repeat2 } from "lucide-react";
 import { getBento, type BentoData, type BentoTitle } from "@/lib/bento.functions";
 import { getMyProfile } from "@/lib/social.functions";
@@ -322,18 +325,45 @@ function Stories({ data, onClose, onYear }: { data: BentoData; onClose: () => vo
     return () => window.removeEventListener("keydown", k);
   }, [next, prev, onClose]);
   const [touchX, setTouchX] = useState<number | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [saving, setSaving] = useState(false);
   const slide = slides[i];
+  const share = async () => {
+    const el = cardRef.current;
+    if (!el || !slide) return;
+    setPaused(true);
+    setSaving(true);
+    try {
+      const blob = await toBlob(el, {
+        pixelRatio: 2,
+        cacheBust: true,
+        filter: (n) => !(n instanceof HTMLElement && n.dataset.exportIgnore !== undefined),
+      });
+      if (!blob) return;
+      const name = `tomodachi-bento-${data.year}-${i + 1}.png`;
+      const file = new File([blob], name, { type: "image/png" });
+      if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: "My Tomodachi Bento" }); return; }
+        catch (e) { if ((e as DOMException).name === "AbortError") return; }
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    } finally { setSaving(false); }
+  };
   if (!slide) return null;
 
   return (
     <div className="flex w-full items-center justify-center gap-3 px-0 sm:px-6">
       <Button variant="ghost" size="icon" aria-label="Previous slide" onClick={prev} className="hidden h-12 w-12 items-center justify-center rounded-full bg-bento-ink-2 transition-colors duration-150 hover:bg-bento-nori sm:flex"><ChevronLeft /></Button>
       <div
+        ref={cardRef}
         className="relative h-dvh w-full overflow-hidden bg-bento-ink sm:aspect-[9/16] sm:h-[92dvh] sm:w-auto sm:rounded-[28px] sm:border sm:border-bento-cream/10"
         onTouchStart={(e) => setTouchX(e.touches[0].clientX)}
         onTouchEnd={(e) => { if (touchX === null) return; const dx = e.changedTouches[0].clientX - touchX; if (Math.abs(dx) > 50) { if (dx < 0) next(); else prev(); } setTouchX(null); }}
       >
-        <div className="absolute inset-x-3 top-3 z-30 flex gap-1">
+        <div data-export-ignore className="absolute inset-x-3 top-3 z-30 flex gap-1">
           {slides.map((s, idx) => (
             <div key={s.key} className="h-1 flex-1 overflow-hidden rounded-full bg-bento-cream/20">
               <div
@@ -344,12 +374,13 @@ function Stories({ data, onClose, onYear }: { data: BentoData; onClose: () => vo
             </div>
           ))}
         </div>
-        <div className="absolute right-2 top-6 z-30 flex gap-1">
+        <div data-export-ignore className="absolute right-2 top-6 z-30 flex gap-1">
+          <Button variant="ghost" size="icon" aria-label="Share slide" disabled={saving} onClick={share} className="rounded-full p-2 transition-colors duration-150 hover:bg-bento-cream/10">{saving ? <Download className="h-5 w-5 animate-pulse" /> : <Share2 className="h-5 w-5" />}</Button>
           <Button variant="ghost" size="icon" aria-label={paused ? "Play" : "Pause"} onClick={() => setPaused((p) => !p)} className="rounded-full p-2 transition-colors duration-150 hover:bg-bento-cream/10">{paused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}</Button>
           <Button variant="ghost" size="icon" aria-label="Close bento" onClick={onClose} className="rounded-full p-2 transition-colors duration-150 hover:bg-bento-cream/10"><X className="h-5 w-5" /></Button>
         </div>
-        <button aria-label="Previous" className="absolute inset-y-0 left-0 z-10 w-1/3 cursor-default" onClick={prev} />
-        <button aria-label="Next" className="absolute inset-y-0 right-0 z-10 w-2/3 cursor-default" onClick={next} />
+        <button data-export-ignore aria-label="Previous" className="absolute inset-y-0 left-0 z-10 w-1/3 cursor-default" onClick={prev} />
+        <button data-export-ignore aria-label="Next" className="absolute inset-y-0 right-0 z-10 w-2/3 cursor-default" onClick={next} />
         <div key={slide.key} className="pointer-events-none relative z-20 flex h-full flex-col overflow-hidden px-4 pb-4 pt-16 sm:px-6 sm:pb-6 [&_button]:pointer-events-auto">
           {slide.content}
         </div>
