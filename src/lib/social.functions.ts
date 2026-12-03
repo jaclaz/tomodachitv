@@ -225,8 +225,26 @@ export const updateMyProfile = createServerFn({ method: "POST" })
         throw new Error("Invalid banner URL");
       }
     }
-    const { error } = await context.supabase.from("profiles").update(data).eq("id", context.userId);
-    if (error) throw error;
+    const patch: {
+      username?: string;
+      display_name?: string;
+      bio?: string | null;
+      avatar_url?: string | null;
+      banner_url?: string | null;
+      visibility?: string;
+    } = {};
+    if (data.username !== undefined) patch.username = data.username;
+    if (data.display_name !== undefined) patch.display_name = data.display_name;
+    if (data.bio !== undefined) patch.bio = data.bio;
+    if (data.avatar_url !== undefined) patch.avatar_url = data.avatar_url;
+    if (data.banner_url !== undefined) patch.banner_url = data.banner_url;
+    if (data.visibility !== undefined) patch.visibility = data.visibility;
+    const { error } = await context.supabase.from("profiles").update(patch).eq("id", context.userId);
+    if (error) {
+      console.error("updateMyProfile failed", error);
+      if (error.code === "23514") throw new Error("Invalid image URL");
+      throw new Error("Could not update profile");
+    }
     return { success: true };
   });
 

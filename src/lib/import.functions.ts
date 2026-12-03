@@ -327,7 +327,17 @@ export const bulkInsertWatchlist = createServerFn({ method: "POST" })
     if (!data.rows.length) return { inserted: 0 };
     const dedup = new Map<string, any>();
     for (const r of data.rows) {
-      dedup.set(`${r.media_type}:${r.tmdb_id}`, { user_id: context.userId, ...r });
+      dedup.set(`${r.media_type}:${r.tmdb_id}`, {
+        user_id: context.userId,
+        tmdb_id: r.tmdb_id,
+        media_type: r.media_type,
+        series_name: r.series_name,
+        poster_path: r.poster_path ?? null,
+        backdrop_path: r.backdrop_path ?? null,
+        first_air_date: r.first_air_date ?? null,
+        vote_average: r.vote_average ?? null,
+        ...(r.status ? { status: r.status } : {}),
+      });
     }
     const rows = Array.from(dedup.values());
     const { error } = await context.supabase

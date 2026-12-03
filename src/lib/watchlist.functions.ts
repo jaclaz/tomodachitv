@@ -69,7 +69,15 @@ export const addToWatchlist = createServerFn({ method: "POST" })
         ? (existing.status as LibraryStatus)
         : desired;
 
-    const { status: _s, ...rest } = data;
+    const rest = {
+      tmdb_id: data.tmdb_id,
+      media_type: data.media_type,
+      series_name: data.series_name,
+      poster_path: data.poster_path ?? null,
+      backdrop_path: data.backdrop_path ?? null,
+      first_air_date: data.first_air_date ?? null,
+      vote_average: data.vote_average ?? null,
+    };
     const { data: result, error } = await context.supabase
       .from("watchlist")
       .upsert(

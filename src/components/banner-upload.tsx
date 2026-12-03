@@ -17,6 +17,15 @@ const ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 // ~10 years in seconds
 const SIGNED_URL_TTL = 60 * 60 * 24 * 365 * 10;
 
+// Delete old banner files so their long-lived signed links stop working.
+async function deleteBannerFiles(userId: string, keepPath?: string) {
+  const { data: files } = await supabase.storage.from("banners").list(userId, { limit: 100 });
+  const paths = (files ?? [])
+    .map((f) => `${userId}/${f.name}`)
+    .filter((p) => p !== keepPath);
+  if (paths.length) await supabase.storage.from("banners").remove(paths);
+}
+
 export function BannerUpload({ userId, currentUrl, onUpdated }: BannerUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -55,6 +64,7 @@ export function BannerUpload({ userId, currentUrl, onUpdated }: BannerUploadProp
       }
 
       await updateMyProfile({ data: { banner_url: signed.signedUrl } });
+      await deleteBannerFiles(userId, path);
       return signed.signedUrl;
     },
     onSuccess: (url) => {
@@ -72,6 +82,7 @@ export function BannerUpload({ userId, currentUrl, onUpdated }: BannerUploadProp
   const removeMutation = useMutation({
     mutationFn: async () => {
       await updateMyProfile({ data: { banner_url: null } });
+      await deleteBannerFiles(userId);
       return null;
     },
     onSuccess: () => {

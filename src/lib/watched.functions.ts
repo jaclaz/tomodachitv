@@ -382,7 +382,9 @@ export const markMovieWatched = createServerFn({ method: "POST" })
     const { error } = await context.supabase.from("watched_movies").upsert(
       {
         user_id: context.userId,
-        ...data,
+        tmdb_id: data.tmdb_id,
+        title: data.title,
+        runtime_minutes: data.runtime_minutes ?? null,
       },
       { onConflict: "user_id, tmdb_id" }
     );
