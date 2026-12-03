@@ -212,7 +212,7 @@ async function summarize(sb: Sb, me: string, threadIds: string[]): Promise<Threa
       .select("id, media_type, tmdb_id, title, poster_path, created_by, last_message_at")
       .in("id", threadIds)
       .order("last_message_at", { ascending: false }),
-    sb.from("recommendation_participants").select("thread_id, user_id, last_read_at").in("thread_id", threadIds),
+    sb.from("recommendation_participants").select("thread_id, user_id, last_read_at, hidden_at").in("thread_id", threadIds),
     sb
       .from("recommendation_messages")
       .select("thread_id, sender_id, body, created_at")
@@ -222,7 +222,11 @@ async function summarize(sb: Sb, me: string, threadIds: string[]): Promise<Threa
   ]);
   const profiles = await loadProfiles(sb, [...new Set((parts ?? []).map((p) => p.user_id))]);
   const byId = new Map(profiles.map((p) => [p.id, p]));
-  return (threads ?? []).map((t) => {
+  const visible = (threads ?? []).filter((t) => {
+    const mine = (parts ?? []).find((p) => p.thread_id === t.id && p.user_id === me);
+    return !mine?.hidden_at || t.last_message_at > mine.hidden_at;
+  });
+  return visible.map((t) => {
     const tp = (parts ?? []).filter((p) => p.thread_id === t.id);
     const myRead = tp.find((p) => p.user_id === me)?.last_read_at ?? "";
     const tm = (msgs ?? []).filter((m) => m.thread_id === t.id);
@@ -300,6 +304,20 @@ export const markThreadRead = createServerFn({ method: "POST" })
       .update({ last_read_at: new Date().toISOString() })
       .eq("thread_id", data.thread_id)
       .eq("user_id", context.userId);
+    return { ok: true };
+  });
+
+// Hides a shared-title chat for the caller only; a newer message brings it back.
+export const hideThread = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ thread_id: z.string().uuid() }).parse(d))
+  .handler(async ({ context, data }) => {
+    const { error } = await context.supabase
+      .from("recommendation_participants")
+      .update({ hidden_at: new Date().toISOString() })
+      .eq("thread_id", data.thread_id)
+      .eq("user_id", context.userId);
+    if (error) throw new Error("Could not remove chat");
     return { ok: true };
   });
 

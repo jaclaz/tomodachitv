@@ -514,6 +514,7 @@ export type Database = {
       }
       recommendation_participants: {
         Row: {
+          hidden_at: string | null
           id: string
           last_read_at: string
           thread_id: string
@@ -521,12 +522,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          hidden_at?: string | null
           id?: string
           last_read_at?: string
           thread_id: string
           user_id: string
         }
         Update: {
+          hidden_at?: string | null
           id?: string
           last_read_at?: string
           thread_id?: string

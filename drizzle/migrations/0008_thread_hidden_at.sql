@@ -1,0 +1,1 @@
+ALTER TABLE public.recommendation_participants ADD COLUMN hidden_at timestamptz;

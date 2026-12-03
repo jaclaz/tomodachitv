@@ -1,15 +1,16 @@
 import { useState } from "react";
-import { getChatGroups, getFrequentFriends, listMyThreads } from "@/lib/recommend.functions";
+import { getChatGroups, getFrequentFriends, hideThread, listMyThreads } from "@/lib/recommend.functions";
 import { ChatGroupSettings } from "@/components/chat-group-settings";
 import { groupConversations } from "@/lib/conversations";
 import { ThreadChat, participantNames } from "@/components/recommendation-chat";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { getFollowingActivity, searchUsers } from "@/lib/social.functions";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Film, MessageCircle, Search, Tv, Users } from "lucide-react";
+import { Film, MessageCircle, Trash2, Search, Tv, Users } from "lucide-react";
 import { posterUrl } from "@/lib/tmdb";
 import { episodeRanges, groupFollowingActivity } from "@/lib/activity-groups";
 
@@ -239,6 +240,15 @@ function Recommendations() {
   });
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [activeThread, setActiveThread] = useState<string | null>(null);
+  const qc = useQueryClient();
+  const hide = useServerFn(hideThread);
+  const hideMut = useMutation({
+    mutationFn: (thread_id: string) => hide({ data: { thread_id } }),
+    onSuccess: () => {
+      setActiveThread(null);
+      qc.invalidateQueries({ queryKey: ["rec-threads"] });
+    },
+  });
   const conversations = groupConversations(threads);
   const { data: groupInfo = [] } = useQuery({ queryKey: ["chat-groups"], queryFn: () => getChatGroups() });
   const me = threads[0]?.me ?? "";
@@ -351,13 +361,29 @@ function Recommendations() {
                   );
                 })}
               </ul>
-              <Link
-                to={current.media_type === "movie" ? "/movie/$id" : "/serie/$id"}
-                params={{ id: String(current.tmdb_id) }}
-                className="mt-1 block text-sm font-semibold hover:underline"
-              >
-                {current.title} →
-              </Link>
+              <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                <Link
+                  to={current.media_type === "movie" ? "/movie/$id" : "/serie/$id"}
+                  params={{ id: String(current.tmdb_id) }}
+                  className="truncate text-sm font-semibold hover:underline"
+                >
+                  {current.title} →
+                </Link>
+                <button
+                  type="button"
+                  title="Remove this title from the chat"
+                  aria-label="Remove this title from the chat"
+                  disabled={hideMut.isPending}
+                  onClick={() => {
+                    if (!confirm(`Remove "${current.title}" from this chat? It comes back if someone writes a new message.`)) return;
+                    if (open.threads.length === 1) setOpenKey(null);
+                    hideMut.mutate(current.id);
+                  }}
+                  className="rounded-md p-1.5 text-muted-foreground hover:bg-surface hover:text-destructive"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
               <ThreadChat key={current.id} thread={current} />
             </>
           )}

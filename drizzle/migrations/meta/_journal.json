@@ -57,6 +57,13 @@
       "when": 1796291863740,
       "tag": "0007_restrict_follow_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796292389966,
+      "tag": "0008_thread_hidden_at",
+      "breakpoints": true
     }
   ]
 }
