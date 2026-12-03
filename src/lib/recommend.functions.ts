@@ -175,7 +175,7 @@ export const sendRecommendation = createServerFn({ method: "POST" })
 
     const { data: msg, error: mErr } = await supabaseAdmin
       .from("recommendation_messages")
-      .insert({ thread_id: thread.id, sender_id: userId, body: data.message || "Check this out! 🍙" })
+      .insert({ thread_id: thread.id, sender_id: userId, body: data.message || "🍙 Check this out!" })
       .select("id")
       .single();
     if (mErr) throw new Error(mErr.message);
