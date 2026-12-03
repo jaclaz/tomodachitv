@@ -2,7 +2,7 @@ import { OnigiriMark } from "@/components/onigiri-mark";
 import { Children, createContext, isValidElement, useContext, useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 
-export type Span = "1x1" | "2x1" | "1x2" | "2x2" | "4x1" | "4x2" | "3x1" | "2x3" | "4x3";
+export type Span = "1x1" | "2x1" | "1x2" | "2x2" | "4x1" | "4x2" | "3x1" | "2x3" | "2x4" | "4x3";
 export type Tone = "surface" | "nori" | "cream" | "salmon" | "tamago" | "plum" | "matcha";
 
 const SPAN: Record<Span, string> = {
@@ -14,6 +14,7 @@ const SPAN: Record<Span, string> = {
   "4x1": "col-span-4 row-span-1",
   "4x2": "col-span-4 row-span-2",
   "2x3": "col-span-2 row-span-3",
+  "2x4": "col-span-2 row-span-4",
   "4x3": "col-span-4 row-span-3",
 };
 const TONE: Record<Tone, string> = {

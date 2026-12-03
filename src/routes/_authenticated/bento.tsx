@@ -251,12 +251,12 @@ function CalendarStats({ activity }: { activity: { date: string; minutes: number
 
 function MiniList({ kicker, items, tone }: { kicker: string; items: BentoTitle[]; tone: "surface" | "nori" }) {
   return (
-    <BentoCell span="2x3" tone={tone} kicker={kicker} className="justify-start gap-1.5">
+    <BentoCell span="2x4" tone={tone} kicker={kicker} className="justify-start gap-1.5">
       <ol className="grid min-h-0 flex-1 auto-rows-fr gap-1">
         {items.map((x, i) => (
           <li key={x.tmdb_id} className="flex min-h-0 min-w-0 items-center gap-1.5">
             <Rank n={i + 1} className="w-6 shrink-0 text-base text-bento-salmon" />
-            {x.poster_path && <img src={poster(x.poster_path, "w92") ?? undefined} alt="" decoding="async" className="h-full max-h-12 w-7 shrink-0 rounded-sm object-contain sm:w-9" />}
+            {x.poster_path && <img src={poster(x.poster_path, "w92") ?? undefined} alt="" decoding="async" className="h-full max-h-10 w-6 shrink-0 rounded-sm object-contain" />}
             <span className="min-w-0 truncate text-xs font-semibold">{x.title}</span>
           </li>
         ))}
@@ -283,18 +283,14 @@ function Summary({ d, hours }: { d: BentoData; hours: number }) {
         </div>
       </BentoCell>
       <OnigiriCell done />
-      <StatCell span="2x1" tone="tamago" kicker="Hours" value={hours} index={1} />
+      <StatCell span="1x1" tone="tamago" kicker="Hours" value={hours} index={1} />
       <StatCell span="1x1" kicker="Eps" value={d.episodes} index={2} />
       <StatCell span="1x1" tone="nori" kicker="Movies" value={d.movies} index={3} />
-      {d.topShows.length > 0 && <MiniList kicker="Top shows" items={d.topShows.slice(0, 7)} tone="surface" />}
-      {d.topMovies.length > 0 && <MiniList kicker="Top movies" items={d.topMovies.slice(0, 7)} tone="nori" />}
-      {d.topGenres[0] && (
-        <BentoCell span="2x1" tone="surface" kicker="Top genre">
-          <p className="truncate font-bento text-2xl uppercase leading-[.9]">{d.topGenres[0].name}</p>
-          <div className="bento-chopstick" style={{ "--p": 1 } as CSSProperties} />
-        </BentoCell>
-      )}
-      <StatCell span="2x1" tone="plum" kicker="Rewatch" value={d.rewatches.count} index={7} />
+      <BentoCell span="1x1" tone="plum" kicker="Genre">
+        <p className="line-clamp-2 font-bento text-lg uppercase leading-[.9]">{d.topGenres[0]?.name ?? "—"}</p>
+      </BentoCell>
+      {d.topShows.length > 0 && <MiniList kicker="Top shows" items={d.topShows.slice(0, 10)} tone="surface" />}
+      {d.topMovies.length > 0 && <MiniList kicker="Top movies" items={d.topMovies.slice(0, 10)} tone="nori" />}
     </BentoGrid>
   );
 }
