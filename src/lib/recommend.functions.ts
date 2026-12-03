@@ -458,7 +458,18 @@ export const updateChatGroup = createServerFn({ method: "POST" })
     const row: Record<string, unknown> = { participant_key: data.participant_key, updated_by: context.userId, updated_at: new Date().toISOString() };
     if (data.name !== undefined) row.name = data.name || null;
     if (data.avatar_url !== undefined) row.avatar_url = data.avatar_url;
+    const { data: prev } = await context.supabase
+      .from("chat_groups")
+      .select("avatar_url")
+      .eq("participant_key", data.participant_key)
+      .maybeSingle();
     const { error } = await context.supabase.from("chat_groups").upsert(row as never, { onConflict: "participant_key" });
-    if (error) throw new Error(error.message);
+    if (error) throw new Error("Could not update the group");
+    // Delete the replaced group photo so its long-lived link stops working.
+    const oldPath = prev?.avatar_url?.match(/\/storage\/v1\/object\/(?:sign|public)\/avatars\/([^?]+)/)?.[1];
+    if (data.avatar_url !== undefined && prev?.avatar_url && prev.avatar_url !== data.avatar_url && oldPath) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      await supabaseAdmin.storage.from("avatars").remove([decodeURIComponent(oldPath)]);
+    }
     return { ok: true };
   });

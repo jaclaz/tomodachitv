@@ -72,6 +72,13 @@ export function AvatarUpload({
       }
 
       await updateMyProfile({ data: { avatar_url: signed.signedUrl } });
+      // Delete earlier avatars so their long-lived links stop working (group photos are kept).
+      const { data: files } = await supabase.storage.from("avatars").list(userId, { limit: 100 });
+      const old = (files ?? [])
+        .filter((f) => f.name.startsWith("avatar-"))
+        .map((f) => `${userId}/${f.name}`)
+        .filter((p) => p !== path);
+      if (old.length) await supabase.storage.from("avatars").remove(old);
       return signed.signedUrl;
     },
     onSuccess: (url) => {

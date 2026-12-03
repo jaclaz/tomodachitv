@@ -281,7 +281,11 @@ export const markEpisodeWatched = createServerFn({ method: "POST" })
     const { error } = await context.supabase.from("watched_episodes").upsert(
       {
         user_id: context.userId,
-        ...data,
+        tmdb_id: data.tmdb_id,
+        season_number: data.season_number,
+        episode_number: data.episode_number,
+        episode_name: data.episode_name ?? null,
+        runtime_minutes: data.runtime_minutes ?? null,
       },
       { onConflict: "user_id, tmdb_id, season_number, episode_number" }
     );
@@ -339,7 +343,10 @@ export const markEpisodesBulk = createServerFn({ method: "POST" })
     const rows = data.episodes.map((e) => ({
       user_id: context.userId,
       tmdb_id: data.tmdb_id,
-      ...e,
+      season_number: e.season_number,
+      episode_number: e.episode_number,
+      episode_name: e.episode_name ?? null,
+      runtime_minutes: e.runtime_minutes ?? null,
     }));
     const { error } = await context.supabase
       .from("watched_episodes")

@@ -23,6 +23,8 @@ export interface WatchedLibraryItem {
 async function buildWatchedLibrary(
   supabase: import("@supabase/supabase-js").SupabaseClient,
   userId: string,
+  // Only the owner's own library refreshes from TMDB; others read cached data.
+  allowRefresh = true,
 ): Promise<WatchedLibraryItem[]> {
   const context = { supabase, userId };
   {
@@ -112,7 +114,7 @@ async function buildWatchedLibrary(
       tmdb_id: r.tmdb_id,
     }));
 
-    if (missing.length) {
+    if (allowRefresh && missing.length) {
       const key = process.env.TMDB_API_KEY;
       if (key) {
         const fetchOne = async (k: { media_type: "tv" | "movie"; tmdb_id: number }) => {
@@ -258,7 +260,7 @@ export const getUserWatchedLibrary = createServerFn({ method: "POST" })
   .validator((input: { user_id: string }) => input)
   .handler(
     ({ context, data }): Promise<WatchedLibraryItem[]> =>
-      buildWatchedLibrary(context.supabase, data.user_id),
+      buildWatchedLibrary(context.supabase, data.user_id, data.user_id === context.userId),
   );
 
 // ---------- Recently watched TV shows (profile) ----------

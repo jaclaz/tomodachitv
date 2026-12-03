@@ -433,6 +433,14 @@ export const cleanupWatchedFromWatchlist = createServerFn({ method: "POST" })
     const setCompleted: { tv: number[]; movie: number[] } = { tv: [], movie: [] };
     const setWatching: number[] = [];
 
+    // Cap TMDB lookups per run so one call can't burn the shared API quota.
+    let tmdbBudget = 400;
+    const budgetFetch = async (path: string) => {
+      if (tmdbBudget <= 0) throw new Error("budget");
+      tmdbBudget--;
+      return tmdbFetch(path);
+    };
+
     // ---- Movies ----
     const movieIds = [...watchedMovies.keys()];
     await mapPool(movieIds, 4, async (id) => {
@@ -444,7 +452,7 @@ export const cleanupWatchedFromWatchlist = createServerFn({ method: "POST" })
       }
       let d: any = null;
       try {
-        d = await tmdbFetch(`/movie/${id}`);
+        d = await budgetFetch(`/movie/${id}`);
       } catch {
         d = null;
       }
@@ -472,18 +480,23 @@ export const cleanupWatchedFromWatchlist = createServerFn({ method: "POST" })
 
       let details: any = null;
       try {
-        details = await tmdbFetch(`/tv/${id}`);
+        details = await budgetFetch(`/tv/${id}`);
       } catch {
         details = null;
       }
       let aired = 0;
       const seasons: { season_number: number; episode_count: number; air_date: string | null }[] =
         details?.seasons ?? [];
-      for (const s of seasons) {
-        if (s.season_number <= 0) continue;
-        if (s.air_date && s.air_date > today) continue;
+      const airedSeasons = seasons.filter((s) => s.season_number > 0 && (!s.air_date || s.air_date <= today));
+      const lastSeason = airedSeasons[airedSeasons.length - 1]?.season_number;
+      for (const s of airedSeasons) {
+        // Earlier seasons are fully out: use their episode count, look up only the latest.
+        if (s.season_number !== lastSeason) {
+          aired += s.episode_count ?? 0;
+          continue;
+        }
         try {
-          const season = await tmdbFetch(`/tv/${id}/season/${s.season_number}`);
+          const season = await budgetFetch(`/tv/${id}/season/${s.season_number}`);
           const eps: { air_date: string | null }[] = season.episodes ?? [];
           for (const e of eps) {
             if (e.air_date && e.air_date <= today) aired++;
