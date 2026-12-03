@@ -308,19 +308,19 @@ function Recommendations() {
                     </Avatar>
                   )}
                   <span className="truncate">{titleFor(open)}</span>
+                  {open.people.length > 1 && (
+                    <ChatGroupSettings
+                      key={open.key}
+                      participantKey={fullKey(open.key)}
+                      me={me}
+                      currentName={infoFor(open.key)?.name ?? null}
+                      fallbackName={participantNames(open.people)}
+                    />
+                  )}
                 </DialogTitle>
                 <DialogDescription>
                   {open.people.length > 1 ? `With ${participantNames(open.people)}` : "Titles you shared with each other"}
                 </DialogDescription>
-                {open.people.length > 1 && (
-                  <ChatGroupSettings
-                    key={open.key}
-                    participantKey={fullKey(open.key)}
-                    me={me}
-                    currentName={infoFor(open.key)?.name ?? null}
-                    fallbackName={participantNames(open.people)}
-                  />
-                )}
               </DialogHeader>
               <ul className="flex gap-2 overflow-x-auto pb-1" aria-label="Shared titles">
                 {open.threads.map((t) => {
