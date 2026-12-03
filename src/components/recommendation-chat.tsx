@@ -43,7 +43,16 @@ function useThreadRealtime(threadId: string) {
   }, [qc, threadId]);
 }
 
-export function ThreadChat({ thread, className }: { thread: ThreadSummary; className?: string }) {
+export function ThreadChat({
+  thread,
+  className,
+  fullHeight = false,
+}: {
+  thread: ThreadSummary;
+  className?: string;
+  /** Stretches the message list so the typing bar sits at the bottom of a full-screen dialog. */
+  fullHeight?: boolean;
+}) {
   const qc = useQueryClient();
   const [text, setText] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
@@ -78,8 +87,20 @@ export function ThreadChat({ thread, className }: { thread: ThreadSummary; class
   const people = new Map(thread.participants.map((p) => [p.id, p]));
 
   return (
-    <div className={cn("flex flex-col rounded-xl border border-border bg-background", className)}>
-      <div ref={listRef} className="max-h-80 min-h-32 space-y-2 overflow-y-auto p-3">
+    <div
+      className={cn(
+        "flex flex-col rounded-xl border border-border bg-background",
+        fullHeight && "min-h-0 max-sm:flex-1",
+        className,
+      )}
+    >
+      <div
+        ref={listRef}
+        className={cn(
+          "max-h-80 min-h-32 space-y-2 overflow-y-auto p-3",
+          fullHeight && "max-sm:max-h-none max-sm:flex-1",
+        )}
+      >
         {isLoading ? (
           <p className="text-sm text-muted-foreground">Loading...</p>
         ) : (

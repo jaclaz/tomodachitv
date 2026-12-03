@@ -16,11 +16,13 @@ export function StatsStrip({
 }: StatsStripProps) {
   const hours = Math.round(totalMinutes / 60);
 
+  // `short` is what phones show: every label must fit on one line, otherwise the
+  // numbers below land at different heights.
   const stats = [
-    { label: "Episodes watched", value: totalEpisodes, icon: Tv, suffix: "" },
-    { label: "Movies watched", value: totalMovies, icon: Film, suffix: "" },
-    { label: "Hours watched", value: hours, icon: Clock, suffix: "h" },
-    { label: "In watchlist", value: watchlistCount, icon: ListChecks, suffix: "" },
+    { label: "Episodes watched", short: "Eps watched", value: totalEpisodes, icon: Tv, suffix: "" },
+    { label: "Movies watched", short: "Movies watched", value: totalMovies, icon: Film, suffix: "" },
+    { label: "Hours watched", short: "Hours watched", value: hours, icon: Clock, suffix: "h" },
+    { label: "In watchlist", short: "In watchlist", value: watchlistCount, icon: ListChecks, suffix: "" },
   ];
 
   return (
@@ -33,9 +35,10 @@ export function StatsStrip({
           className="rounded-xl border border-border bg-surface p-4 transition-colors hover:border-primary/30 hover:bg-card"
         >
           <div className="flex items-center gap-2 text-muted-foreground">
-            <stat.icon className="h-4 w-4" />
-            <span className="text-xs font-medium uppercase tracking-wider">
-              {stat.label}
+            <stat.icon className="h-4 w-4 shrink-0" />
+            <span className="text-[10px] font-medium uppercase tracking-wide sm:text-xs sm:tracking-wider">
+              <span className="sm:hidden">{stat.short}</span>
+              <span className="hidden sm:inline">{stat.label}</span>
             </span>
           </div>
           <p className="mt-2 font-display text-2xl font-bold text-foreground">

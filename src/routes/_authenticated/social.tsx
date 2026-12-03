@@ -317,7 +317,7 @@ function Recommendations() {
         })}
       </ul>
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpenKey(null)}>
-        <DialogContent className="inset-0 h-dvh max-w-none translate-x-0 translate-y-0 content-start overflow-y-auto rounded-none border-0 p-4 pt-[max(1rem,env(safe-area-inset-top))] data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-100 [&>button:last-child]:hidden sm:inset-auto sm:left-[50%] sm:top-[50%] sm:h-auto sm:max-h-[90dvh] sm:max-w-md sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-lg sm:border sm:p-6 sm:[&>button:last-child]:block">
+        <DialogContent className="inset-0 h-dvh max-w-none translate-x-0 translate-y-0 content-start overflow-y-auto rounded-none border-0 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] grid-rows-[auto_auto_auto_minmax(0,1fr)] data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-100 [&>button:last-child]:hidden sm:inset-auto sm:left-[50%] sm:top-[50%] sm:h-auto sm:max-h-[90dvh] sm:max-w-md sm:translate-x-[-50%] sm:translate-y-[-50%] sm:grid-rows-none sm:rounded-lg sm:border sm:p-6 sm:[&>button:last-child]:block">
           {open && current && (
             <>
               <DialogHeader className="text-left">
@@ -401,7 +401,7 @@ function Recommendations() {
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
-              <ThreadChat key={current.id} thread={current} />
+              <ThreadChat key={current.id} thread={current} fullHeight />
             </>
           )}
         </DialogContent>
