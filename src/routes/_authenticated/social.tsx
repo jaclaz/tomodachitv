@@ -334,7 +334,7 @@ function Recommendations() {
                         className={
                           "relative flex w-20 flex-col items-center gap-1 rounded-lg p-1 text-center " +
                           (t.id === current.id
-                            ? "bg-primary/10 ring-2 ring-inset ring-primary after:absolute after:-bottom-1.5 after:left-3 after:right-3 after:h-1 after:rounded-full after:bg-primary"
+                            ? "bg-primary/10 ring-2 ring-inset ring-primary"
                             : "opacity-70 hover:bg-surface hover:opacity-100")
                         }
                       >
