@@ -251,12 +251,12 @@ function Recommendations() {
   const current = open ? (open.threads.find((t) => t.id === activeThread) ?? open.threads[0]) : null;
 
   return (
-    <section className="max-w-xl space-y-3">
+    <section className="space-y-3">
       <div className="flex items-center gap-2">
         <MessageCircle className="h-4 w-4 text-muted-foreground" />
         <h2 className="font-display text-lg font-semibold">Chats</h2>
       </div>
-      <ul className="space-y-2">
+      <ul className="grid grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-2">
         {conversations.map((c) => {
           const latest = c.threads[0];
           const first = c.people[0];
