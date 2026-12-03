@@ -9,6 +9,16 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getFollowingActivity, searchUsers } from "@/lib/social.functions";
 import { Input } from "@/components/ui/input";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Film, MessageCircle, Trash2, Search, Tv, Users } from "lucide-react";
 import { posterUrl } from "@/lib/tmdb";
@@ -240,6 +250,7 @@ function Recommendations() {
   });
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [activeThread, setActiveThread] = useState<string | null>(null);
+  const [confirmRemove, setConfirmRemove] = useState<{ id: string; title: string; last: boolean } | null>(null);
   const qc = useQueryClient();
   const hide = useServerFn(hideThread);
   const hideMut = useMutation({
@@ -375,9 +386,7 @@ function Recommendations() {
                   aria-label="Remove this title from the chat"
                   disabled={hideMut.isPending}
                   onClick={() => {
-                    if (!confirm(`Remove "${current.title}" from this chat? It comes back if someone writes a new message.`)) return;
-                    if (open.threads.length === 1) setOpenKey(null);
-                    hideMut.mutate(current.id);
+                    setConfirmRemove({ id: current.id, title: current.title, last: open.threads.length === 1 });
                   }}
                   className="rounded-md p-1.5 text-muted-foreground hover:bg-surface hover:text-destructive"
                 >
@@ -389,6 +398,30 @@ function Recommendations() {
           )}
         </DialogContent>
       </Dialog>
+      <AlertDialog open={!!confirmRemove} onOpenChange={(o) => !o && setConfirmRemove(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove "{confirmRemove?.title}"?</AlertDialogTitle>
+            <AlertDialogDescription>
+              It disappears from your chats only. It comes back if someone writes a new message.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => {
+                if (!confirmRemove) return;
+                if (confirmRemove.last) setOpenKey(null);
+                hideMut.mutate(confirmRemove.id);
+                setConfirmRemove(null);
+              }}
+            >
+              Remove
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   );
 }
