@@ -303,6 +303,9 @@ function Summary({ d, hours }: { d: BentoData; hours: number }) {
   );
 }
 
+const CARD_W = 450;
+const CARD_H = 800;
+
 let fontCssCache: Promise<string> | null = null;
 function fontCss() {
   fontCssCache ??= (async () => {
@@ -344,6 +347,13 @@ function Stories({ data, onClose, onYear }: { data: BentoData; onClose: () => vo
   const [touchX, setTouchX] = useState<number | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState(false);
+  const [scale, setScale] = useState<number | null>(null);
+  useEffect(() => {
+    const fit = () => setScale(window.innerWidth < 640 ? null : Math.min(1.15, (window.innerHeight * 0.94) / CARD_H, (window.innerWidth - 140) / CARD_W));
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
   const slide = slides[i];
   const share = async () => {
     const el = cardRef.current;
@@ -357,6 +367,7 @@ function Stories({ data, onClose, onYear }: { data: BentoData; onClose: () => vo
         pixelRatio: 2,
         width: el.offsetWidth,
         height: el.offsetHeight,
+        style: { transform: "none" },
         cacheBust: true,
         imagePlaceholder: "data:image/gif;base64,R0lGODlhAQABAAAAACw=",
         fontEmbedCSS: await fontCss(),
@@ -380,9 +391,11 @@ function Stories({ data, onClose, onYear }: { data: BentoData; onClose: () => vo
   return (
     <div className="flex w-full items-center justify-center gap-3 px-0 sm:px-6">
       <Button variant="ghost" size="icon" aria-label="Previous slide" onClick={prev} className="hidden h-12 w-12 items-center justify-center rounded-full bg-bento-ink-2 transition-colors duration-150 hover:bg-bento-nori sm:flex"><ChevronLeft /></Button>
+      <div className="relative h-dvh w-full sm:shrink-0" style={scale ? { width: CARD_W * scale, height: CARD_H * scale } : undefined}>
       <div
         ref={cardRef}
-        className="relative h-dvh w-full overflow-hidden bg-bento-ink sm:aspect-[9/16] sm:h-[min(92dvh,880px)] sm:w-auto sm:rounded-[28px] sm:border sm:border-bento-cream/10"
+        className="relative h-full w-full overflow-hidden bg-bento-ink sm:absolute sm:left-0 sm:top-0 sm:origin-top-left sm:rounded-[28px] sm:border sm:border-bento-cream/10"
+        style={scale ? { width: CARD_W, height: CARD_H, transform: `scale(${scale})` } : undefined}
         onTouchStart={(e) => setTouchX(e.touches[0].clientX)}
         onTouchEnd={(e) => { if (touchX === null) return; const dx = e.changedTouches[0].clientX - touchX; if (Math.abs(dx) > 50) { if (dx < 0) next(); else prev(); } setTouchX(null); }}
       >
@@ -407,6 +420,7 @@ function Stories({ data, onClose, onYear }: { data: BentoData; onClose: () => vo
         <div key={slide.key} className="pointer-events-none relative z-20 flex h-full flex-col overflow-hidden px-4 pb-4 pt-16 sm:px-6 sm:pb-6 [&_button]:pointer-events-auto">
           {slide.content}
         </div>
+      </div>
       </div>
       <Button variant="ghost" size="icon" aria-label="Next slide" onClick={next} className="hidden h-12 w-12 items-center justify-center rounded-full bg-bento-ink-2 transition-colors duration-150 hover:bg-bento-nori sm:flex"><ChevronRight /></Button>
     </div>
