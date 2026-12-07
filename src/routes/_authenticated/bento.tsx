@@ -68,10 +68,10 @@ function TopBlock({ items }: { items: PosterItem[] }) {
     {items.slice(0, 10).map((x, k) => <li key={x.key} className="bento-cell bento-ranked-title" style={{ "--i": k } as CSSProperties}>
       <div className="bento-ranked-cover">
         {x.poster_path ? <img src={poster(x.poster_path, "w342") ?? undefined} alt={x.title} decoding="async" /> : <Film className="h-8 w-8 text-bento-salmon" />}
+        <span className="absolute -left-1 -top-1 flex h-6 min-w-6 items-center justify-center rounded-full bg-bento-salmon px-1 font-bento text-sm leading-none text-bento-ink shadow-sm">{k + 1}</span>
       </div>
-      <div className="flex min-w-0 items-start gap-2">
-        <Rank n={k + 1} className="shrink-0 text-2xl text-bento-salmon" />
-        <div className="min-w-0"><p className="line-clamp-2 text-xs font-bold leading-tight sm:text-sm">{x.title}</p><p className="mt-1 text-[10px] text-bento-matcha sm:text-xs">{x.meta}</p></div>
+      <div className="flex min-w-0 flex-1 items-start">
+        <div className="min-w-0"><p className="line-clamp-3 text-xs font-bold leading-tight sm:text-sm">{x.title}</p><p className="mt-1 text-[10px] text-bento-matcha sm:text-xs">{x.meta}</p></div>
       </div>
     </li>)}
   </ol>;
