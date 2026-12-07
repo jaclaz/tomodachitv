@@ -84,7 +84,7 @@ export const getCurrentlyWatching = createServerFn({ method: "POST" })
 
     const showEntries = Array.from(byShow.entries()).sort((a, b) =>
       b[1].last > a[1].last ? 1 : -1,
-    );
+    ).slice(0, 80); // bound outbound TMDB lookups per request to the most recently watched shows
 
     if (showEntries.length === 0) return [];
 

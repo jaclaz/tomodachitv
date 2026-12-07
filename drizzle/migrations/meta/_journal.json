@@ -78,6 +78,13 @@
       "when": 1796638610811,
       "tag": "0010_fix_new_user_avatar",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796640266361,
+      "tag": "0011_cap_trending_per_user",
+      "breakpoints": true
     }
   ]
 }
