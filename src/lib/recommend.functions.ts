@@ -454,6 +454,9 @@ export const updateChatGroup = createServerFn({ method: "POST" })
     if (data.avatar_url) {
       const base = process.env.SUPABASE_URL;
       if (!base || !data.avatar_url.startsWith(`${base}/storage/v1/`)) throw new Error("Invalid image URL");
+      // The new photo must be a group photo the caller uploaded into their own folder.
+      const p = groupPhotoPath(data.avatar_url);
+      if (!p || p.split("/")[0] !== context.userId) throw new Error("Invalid image URL");
     }
     const row: Record<string, unknown> = { participant_key: data.participant_key, updated_by: context.userId, updated_at: new Date().toISOString() };
     if (data.name !== undefined) row.name = data.name || null;
@@ -466,10 +469,19 @@ export const updateChatGroup = createServerFn({ method: "POST" })
     const { error } = await context.supabase.from("chat_groups").upsert(row as never, { onConflict: "participant_key" });
     if (error) throw new Error("Could not update the group");
     // Delete the replaced group photo so its long-lived link stops working.
-    const oldPath = prev?.avatar_url?.match(/\/storage\/v1\/object\/(?:sign|public)\/avatars\/([^?]+)/)?.[1];
-    if (data.avatar_url !== undefined && prev?.avatar_url && prev.avatar_url !== data.avatar_url && oldPath) {
+    // Only ever delete a group photo file that lives in a current member's folder.
+    const oldPath = prev?.avatar_url ? groupPhotoPath(prev.avatar_url) : null;
+    if (data.avatar_url !== undefined && prev?.avatar_url && prev.avatar_url !== data.avatar_url && oldPath && ids.includes(oldPath.split("/")[0])) {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      await supabaseAdmin.storage.from("avatars").remove([decodeURIComponent(oldPath)]);
+      await supabaseAdmin.storage.from("avatars").remove([oldPath]);
     }
     return { ok: true };
   });
+
+function groupPhotoPath(url: string): string | null {
+  const raw = url.match(/\/storage\/v1\/object\/(?:sign|public)\/avatars\/([^?#]+)/)?.[1];
+  if (!raw) return null;
+  let path: string;
+  try { path = decodeURIComponent(raw); } catch { return null; }
+  return /^[0-9a-f-]{36}\/group-\d+\.[A-Za-z0-9]{1,5}$/i.test(path) ? path : null;
+}
