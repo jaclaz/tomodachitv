@@ -1,3 +1,4 @@
+import { BentoCard } from "@/components/bento-card";
 import { useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -139,6 +140,10 @@ export function MobileTabBar() {
           className="rounded-t-2xl border-t border-border bg-canvas p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
         >
           <SheetTitle className="text-base">More</SheetTitle>
+
+          <div className="mt-4">
+            <BentoCard onNavigate={() => setMoreOpen(false)} />
+          </div>
 
           <div className="mt-4 grid grid-cols-3 gap-3">
             {moreItems.map((item) => (
