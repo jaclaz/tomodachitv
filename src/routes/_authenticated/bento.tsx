@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type CSSProperties, type Rea
 import { toBlob } from "html-to-image";
 import { Share2, Download } from "lucide-react";
 import { useRef } from "react";
-import { X, Pause, Play, ChevronLeft, ChevronRight, Gem, Zap, Plane, Orbit, Trophy, BookOpen, Box as BoxIcon, Sparkles, Clapperboard, Film, Tv, Repeat2 } from "lucide-react";
+import { X, Pause, Play, ChevronLeft, ChevronRight, Gem, Zap, Plane, Orbit, Trophy, BookOpen, Box as BoxIcon, Sparkles, Clapperboard, Film, Tv, Repeat2, Clock } from "lucide-react";
 import { getBento, type BentoData, type BentoTitle } from "@/lib/bento.functions";
 import { getMyProfile } from "@/lib/social.functions";
 import { bentoYears, calendarMonths, latestBentoYear } from "@/lib/bento-calendar";
@@ -117,12 +117,17 @@ function buildSlides(d: BentoData, onYear: (y: number) => void): Slide[] {
   s.push({ key: "time", content: (
     <>
       <Headline kicker="Every episode. Every film." title="Your screen time" />
-      <div className="grid min-h-0 flex-1 grid-cols-2 gap-(--bento-gutter) sm:grid-cols-3">
-        <div className="bento-cell bento-pattern col-span-2 flex flex-col justify-center gap-4 rounded-[28px] bg-bento-tamago p-6 text-bento-ink sm:col-span-3">
-          <div className="flex flex-wrap items-baseline gap-3"><span className="font-bento text-7xl sm:text-9xl">{fmt(Math.round(t.hours))}</span><span className="text-xl font-bold">hours</span></div>
-          <p className="text-sm font-semibold">{t.days} days · {t.months} months · {t.percentOfYear}% of your year</p>
+      <div className="grid min-h-0 flex-1 grid-cols-6 grid-rows-[1.6fr_1fr_1fr] gap-(--bento-gutter)">
+        <div className="bento-cell bento-pattern col-span-6 flex flex-col justify-between rounded-[28px] bg-bento-tamago p-5 text-bento-ink" style={{ "--i": 0 } as CSSProperties}>
+          <Kicker>Total watch time</Kicker>
+          <div className="flex items-baseline gap-3"><span className="font-bento text-8xl leading-[.85]">{fmt(Math.round(t.hours))}</span><span className="text-2xl font-bold">hours</span></div>
+          <div>
+            <div className="mb-1.5 flex justify-between text-xs font-bold"><span>{t.percentOfYear}% of your year</span><span>365 days</span></div>
+            <div className="h-2.5 overflow-hidden rounded-full bg-bento-ink/15"><div className="h-full rounded-full bg-bento-ink" style={{ width: `${Math.min(100, Math.max(2, t.percentOfYear))}%` }} /></div>
+          </div>
         </div>
-        {[{ icon: Tv, value: fmt(d.episodes), label: "Episodes watched" }, { icon: Film, value: fmt(d.movies), label: "Movies watched" }, { icon: Repeat2, value: fmt(d.rewatches.count), label: "Rewatches" }].map(({ icon: I, value, label }) => <div key={label} className="bento-cell flex items-center gap-3 rounded-[20px] bg-bento-ink-2 p-4 last:col-span-2 sm:last:col-span-1"><I className="h-7 w-7 shrink-0 text-bento-salmon" /><div className="min-w-0"><p className="font-bento text-3xl sm:text-5xl">{value}</p><p className="text-xs opacity-70">{label}</p></div></div>)}
+        {[{ v: fmt(t.days), l: "days non-stop", c: "bg-bento-salmon text-bento-ink" }, { v: fmt(t.months), l: "months non-stop", c: "bg-bento-plum text-bento-cream" }].map(({ v, l, c }, k) => <div key={l} className={`bento-cell col-span-3 flex flex-col justify-between rounded-[20px] p-4 ${c}`} style={{ "--i": k + 1 } as CSSProperties}><Clock className="h-6 w-6 opacity-80" /><div><p className="font-bento text-6xl leading-[.9]">{v}</p><p className="text-sm font-semibold opacity-80">{l}</p></div></div>)}
+        {[{ icon: Tv, value: fmt(d.episodes), label: "Episodes" }, { icon: Film, value: fmt(d.movies), label: "Movies" }, { icon: Repeat2, value: fmt(d.rewatches.count), label: "Rewatches" }].map(({ icon: I, value, label }, k) => <div key={label} className="bento-cell col-span-2 flex flex-col justify-between rounded-[20px] bg-bento-ink-2 p-4" style={{ "--i": k + 3 } as CSSProperties}><I className="h-6 w-6 text-bento-salmon" /><div className="min-w-0"><p className="truncate font-bento text-4xl leading-none">{value}</p><p className="mt-1 text-xs font-semibold opacity-70">{label}</p></div></div>)}
       </div>
       {d.excludedBulk > 0 && <p className="mt-3 text-[10px] opacity-60">{fmt(d.excludedBulk)} entries logged in bulk without a reliable viewing date are excluded.</p>}
     </>
