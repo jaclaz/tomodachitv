@@ -70,8 +70,9 @@ export function MediaCard({ item, onDismiss, dismissLabel }: MediaCardProps) {
           {item.media_type === "tv" ? "TV" : "Movie"}
         </span>
       </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-3/4 poster-fade" />
-      <div className="poster-text absolute inset-x-0 bottom-0 p-4">
+      <div className="poster-text isolate absolute inset-x-0 bottom-0 p-4">
+        {/* Fade sized to the text block: covers it and extends a little above */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -top-10 -z-10 poster-fade" />
         <h3 className="font-display text-base font-semibold leading-tight text-white line-clamp-2">
           {item.title}
         </h3>
