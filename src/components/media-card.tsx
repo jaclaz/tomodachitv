@@ -70,12 +70,12 @@ export function MediaCard({ item, onDismiss, dismissLabel }: MediaCardProps) {
           {item.media_type === "tv" ? "TV" : "Movie"}
         </span>
       </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 poster-fade" />
-      <div className="absolute inset-x-0 bottom-0 p-4">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-3/4 poster-fade" />
+      <div className="poster-text absolute inset-x-0 bottom-0 p-4">
         <h3 className="font-display text-base font-semibold leading-tight text-white line-clamp-2">
           {item.title}
         </h3>
-        <div className="mt-1 flex items-center gap-2 text-xs text-white/80">
+        <div className="mt-1 flex items-center gap-2 text-xs text-white/90">
           {year && <span>{year}</span>}
           <span className="flex items-center gap-1">
             <Star className="h-3 w-3 fill-rating text-rating" />
