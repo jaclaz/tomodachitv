@@ -41,6 +41,7 @@ export type Database = {
       }
       collection_follows: {
         Row: {
+          categories: string[] | null
           created_at: string
           id: string
           image_path: string | null
@@ -52,6 +53,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          categories?: string[] | null
           created_at?: string
           id?: string
           image_path?: string | null
@@ -62,6 +64,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          categories?: string[] | null
           created_at?: string
           id?: string
           image_path?: string | null
@@ -76,6 +79,7 @@ export type Database = {
       curated_collections: {
         Row: {
           accent: string | null
+          company_ids: number[] | null
           description: string | null
           keyword_query: string
           name: string
@@ -85,6 +89,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           accent?: string | null
+          company_ids?: number[] | null
           description?: string | null
           keyword_query: string
           name: string
@@ -93,6 +98,7 @@ export type Database = {
         }
         Update: {
           accent?: string | null
+          company_ids?: number[] | null
           description?: string | null
           keyword_query?: string
           name?: string

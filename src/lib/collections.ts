@@ -6,6 +6,24 @@ export interface CollectionEntry {
   title: string;
   poster_path: string | null;
   release_date: string | null;
+  category: CollectionCategory;
+}
+
+export type CollectionCategory = "movie" | "series" | "extra";
+export const COLLECTION_CATEGORIES: CollectionCategory[] = ["movie", "series", "extra"];
+export const CATEGORY_LABELS: Record<CollectionCategory, string> = { movie: "Movies", series: "Series", extra: "Specials & docs" };
+
+// Documentary, talk, news, reality: interviews, making-ofs and specials.
+const EXTRA_GENRES = new Set([99, 10767, 10763, 10764]);
+export function categorize(media_type: "movie" | "tv", genre_ids: number[] = []): CollectionCategory {
+  if (genre_ids.some((g) => EXTRA_GENRES.has(g))) return "extra";
+  return media_type === "tv" ? "series" : "movie";
+}
+
+/** null/empty selection means "everything". */
+export function filterByCategories<T extends CollectionEntry>(items: T[], cats: string[] | null | undefined): T[] {
+  if (!cats?.length) return items;
+  return items.filter((i) => cats.includes(i.category));
 }
 
 export interface CollectionProgress<T extends CollectionEntry = CollectionEntry> {

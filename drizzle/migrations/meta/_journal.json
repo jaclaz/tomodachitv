@@ -92,6 +92,13 @@
       "when": 1796747808347,
       "tag": "0012_collections",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796748338286,
+      "tag": "0013_collection_categories_and_studios",
+      "breakpoints": true
     }
   ]
 }

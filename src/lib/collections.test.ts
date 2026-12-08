@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { collectionProgress } from "./collections";
+import { categorize, collectionProgress, filterByCategories } from "./collections";
 
 const m = (id: number, release_date: string | null) => ({
-  id, media_type: "movie" as const, title: `T${id}`, poster_path: null, release_date,
+  id, media_type: "movie" as const, title: `T${id}`, poster_path: null, release_date, category: "movie" as const,
 });
 
 describe("collectionProgress", () => {
@@ -18,5 +18,19 @@ describe("collectionProgress", () => {
     const p = collectionProgress(items, new Set(["movie:1", "movie:2", "movie:3"]), "2026-12-08");
     expect(p.watched).toBe(3);
     expect(p.next).toBeNull();
+  });
+});
+
+describe("categories", () => {
+  it("classifies documentaries and talk shows as extras", () => {
+    expect(categorize("movie", [99])).toBe("extra");
+    expect(categorize("tv", [10767])).toBe("extra");
+    expect(categorize("tv", [18])).toBe("series");
+    expect(categorize("movie", [28])).toBe("movie");
+  });
+  it("follows only the chosen parts, everything when none chosen", () => {
+    const items = [{ ...m(1, "2001-01-01") }, { ...m(2, "2002-01-01"), category: "extra" as const }];
+    expect(filterByCategories(items, ["movie"]).map((i) => i.id)).toEqual([1]);
+    expect(filterByCategories(items, null)).toHaveLength(2);
   });
 });

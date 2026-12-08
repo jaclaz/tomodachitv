@@ -1,5 +1,5 @@
 import { tmdbFetch, mapMovie, mapTv, type RawMovie, type RawTv } from "@/lib/tmdb";
-import type { CollectionEntry, CollectionKind } from "@/lib/collections";
+import { categorize, type CollectionEntry, type CollectionKind } from "@/lib/collections";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export interface ResolvedCollection {
@@ -13,8 +13,9 @@ export interface ResolvedCollection {
   items: CollectionEntry[];
 }
 
-const toEntry = (m: { id: number; media_type: "movie" | "tv"; title: string; poster_path: string | null; release_date: string | null }): CollectionEntry => ({
+const toEntry = (m: { id: number; media_type: "movie" | "tv"; title: string; poster_path: string | null; release_date: string | null }, genre_ids?: number[]): CollectionEntry => ({
   id: m.id, media_type: m.media_type, title: m.title, poster_path: m.poster_path, release_date: m.release_date,
+  category: categorize(m.media_type, genre_ids),
 });
 
 // Talk shows, news, reality: noise in a person's filmography.
@@ -41,7 +42,7 @@ export async function resolveCollection(
       kind, ref, name: raw.name, overview: raw.overview ?? "",
       image_path: raw.poster_path ?? null, backdrop_path: raw.backdrop_path ?? null,
       subtitle: "Saga",
-      items: dedupe((raw.parts ?? []).map((p: RawMovie) => toEntry(mapMovie(p)))),
+      items: dedupe((raw.parts ?? []).map((p: RawMovie & { genre_ids?: number[] }) => toEntry(mapMovie(p), p.genre_ids))),
     };
   }
   if (kind === "person") {
@@ -56,7 +57,7 @@ export async function resolveCollection(
       : (credits.cast ?? []).filter((c: C) => c.media_type === "movie" || (c.episode_count ?? 0) >= 3);
     const items = pool
       .filter((c) => !(c.genre_ids ?? []).some((g) => NOISE_GENRES.has(g)))
-      .map((c) => toEntry(c.media_type === "tv" ? mapTv(c) : mapMovie(c)));
+      .map((c) => toEntry(c.media_type === "tv" ? mapTv(c) : mapMovie(c), c.genre_ids));
     return {
       kind, ref, name: p.name, overview: p.biography ?? "",
       image_path: p.profile_path ?? null, backdrop_path: null,
@@ -66,15 +67,21 @@ export async function resolveCollection(
   }
   const { data: cur } = await supabase.from("curated_collections").select("*").eq("slug", ref).maybeSingle();
   if (!cur) throw new Error("Collection not found");
-  const kw = await tmdbFetch(`/search/keyword`, { query: cur.keyword_query });
-  const match = (kw.results ?? []).find((k: { name: string }) => k.name.toLowerCase() === cur.keyword_query.toLowerCase()) ?? kw.results?.[0];
+  const companies: number[] = cur.company_ids ?? [];
+  let filter: Record<string, string> | null = null;
+  if (companies.length) filter = { with_companies: companies.join("|") };
+  else if (cur.keyword_query) {
+    const kw = await tmdbFetch(`/search/keyword`, { query: cur.keyword_query });
+    const match = (kw.results ?? []).find((k: { name: string }) => k.name.toLowerCase() === cur.keyword_query.toLowerCase()) ?? kw.results?.[0];
+    if (match) filter = { with_keywords: String(match.id) };
+  }
   const items: CollectionEntry[] = [];
   let backdrop: string | null = null;
-  if (match) {
+  if (filter) {
     const pages = await Promise.all(
       (["movie", "tv"] as const).flatMap((t) =>
         [1, 2, 3, 4].map((page) =>
-          tmdbFetch(`/discover/${t}`, { with_keywords: String(match.id), sort_by: "popularity.desc", page: String(page) })
+          tmdbFetch(`/discover/${t}`, { ...filter, sort_by: "popularity.desc", page: String(page) })
             .then((r) => ({ t, results: r.results ?? [] }))
             .catch(() => ({ t, results: [] })),
         ),
@@ -84,7 +91,7 @@ export async function resolveCollection(
       for (const r of pg.results) {
         const e = pg.t === "tv" ? mapTv(r) : mapMovie(r);
         if (!backdrop && e.backdrop_path) backdrop = e.backdrop_path;
-        items.push(toEntry(e));
+        items.push(toEntry(e, r.genre_ids));
       }
   }
   return {

@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { collectionProgress, entryKey, type CollectionEntry, type CollectionKind } from "@/lib/collections";
+import { collectionProgress, entryKey, filterByCategories, type CollectionEntry, type CollectionKind } from "@/lib/collections";
 
 const kindSchema = z.enum(["tmdb_collection", "person", "curated"]);
 const refSchema = z.object({ kind: kindSchema, ref: z.string().min(1).max(80) });
@@ -24,16 +24,18 @@ export const getCollection = createServerFn({ method: "POST" })
     const { resolveCollection, watchedKeys } = await import("@/lib/collections.server");
     const col = await resolveCollection(data.kind, data.ref, context.supabase);
     const { watched, inProgress } = await watchedKeys(context.supabase, context.userId, col.items);
-    const progress = collectionProgress(col.items, watched);
     const { data: f } = await context.supabase
-      .from("collection_follows").select("id")
+      .from("collection_follows").select("id, categories")
       .eq("user_id", context.userId).eq("kind", data.kind).eq("ref_id", data.ref).maybeSingle();
+    const categories: string[] | null = f?.categories?.length ? f.categories : null;
+    const progress = collectionProgress(filterByCategories(col.items, categories), watched);
     const items = [...col.items].sort((a, b) => (a.release_date ?? "9999").localeCompare(b.release_date ?? "9999"));
     return {
       ...col,
       items: items.map((i) => ({ ...i, watched: watched.has(entryKey(i)), watching: inProgress.has(entryKey(i)) })),
       progress: { total: progress.total, watched: progress.watched, next: progress.next, upcomingCount: progress.upcoming.length },
       following: !!f,
+      categories,
     };
   });
 
@@ -58,6 +60,17 @@ export const setCollectionFollow = createServerFn({ method: "POST" })
     return { following: data.follow };
   });
 
+export const setCollectionCategories = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => refSchema.extend({ categories: z.array(z.enum(["movie", "series", "extra"])).max(3) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const cats = data.categories.length === 0 || data.categories.length === 3 ? null : data.categories;
+    const { error } = await context.supabase.from("collection_follows").update({ categories: cats })
+      .eq("user_id", context.userId).eq("kind", data.kind).eq("ref_id", data.ref);
+    if (error) throw new Error(error.message);
+    return { categories: cats };
+  });
+
 /** Followed collections with progress. Pass userId to view someone else's (RLS applies). */
 export const getFollowedCollections = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -65,7 +78,7 @@ export const getFollowedCollections = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<CollectionSummary[]> => {
     const owner = data.userId ?? context.userId;
     const { data: rows, error } = await context.supabase
-      .from("collection_follows").select("kind, ref_id, name, image_path, created_at")
+      .from("collection_follows").select("kind, ref_id, name, image_path, created_at, categories")
       .eq("user_id", owner).order("created_at", { ascending: false }).limit(24);
     if (error) throw new Error(error.message);
     const { resolveCollection, watchedKeys } = await import("@/lib/collections.server");
@@ -73,8 +86,9 @@ export const getFollowedCollections = createServerFn({ method: "POST" })
       (rows ?? []).map(async (r): Promise<CollectionSummary | null> => {
         try {
           const col = await resolveCollection(r.kind as CollectionKind, r.ref_id, context.supabase);
-          const { watched } = await watchedKeys(context.supabase, owner, col.items);
-          const p = collectionProgress(col.items, watched);
+          const its = filterByCategories(col.items, r.categories);
+          const { watched } = await watchedKeys(context.supabase, owner, its);
+          const p = collectionProgress(its, watched);
           return {
             kind: r.kind as CollectionKind, ref: r.ref_id, name: r.name,
             image_path: r.image_path ?? col.image_path ?? col.items[0]?.poster_path ?? null,
@@ -125,7 +139,7 @@ export const syncCollectionNotifications = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     const dayAgo = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
     const { data: rows } = await supabase
-      .from("collection_follows").select("id, kind, ref_id, name, last_checked_at")
+      .from("collection_follows").select("id, kind, ref_id, name, last_checked_at, categories")
       .eq("user_id", userId).or(`last_checked_at.is.null,last_checked_at.lt.${dayAgo}`).limit(10);
     if (!rows?.length) return { created: 0 };
     const { resolveCollection } = await import("@/lib/collections.server");
@@ -135,7 +149,7 @@ export const syncCollectionNotifications = createServerFn({ method: "POST" })
     for (const r of rows) {
       try {
         const col = await resolveCollection(r.kind as CollectionKind, r.ref_id, supabase);
-        for (const i of col.items) {
+        for (const i of filterByCategories(col.items, r.categories)) {
           if (!i.release_date || i.release_date < weekAgo || i.release_date > today) continue;
           pending.push({
             user_id: userId, type: "new_release", title: `New in ${r.name}`,

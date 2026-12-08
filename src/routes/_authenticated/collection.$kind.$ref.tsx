@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, Check, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ExpandableText } from "@/components/expandable-text";
 import { backdropUrl, posterUrl } from "@/lib/tmdb";
-import { getCollection } from "@/lib/collections.functions";
+import { getCollection, setCollectionCategories } from "@/lib/collections.functions";
 import { FollowCollectionButton, collectionImage } from "@/components/collections";
-import type { CollectionKind } from "@/lib/collections";
+import { CATEGORY_LABELS, COLLECTION_CATEGORIES, type CollectionCategory, type CollectionKind } from "@/lib/collections";
 
 const KINDS = ["tmdb_collection", "person", "curated"] as const;
 
@@ -22,6 +23,15 @@ function CollectionPage() {
     queryFn: () => getCollection({ data: { kind: kind!, ref } }),
     enabled: !!kind,
   });
+  const qc = useQueryClient();
+  const setCats = useServerFn(setCollectionCategories);
+  const catM = useMutation({
+    mutationFn: (categories: CollectionCategory[]) => setCats({ data: { kind: kind!, ref, categories } }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["collection", kind, ref] });
+      qc.invalidateQueries({ queryKey: ["followed-collections"] });
+    },
+  });
 
   if (!kind || error) return <p className="text-muted-foreground">Collection not found.</p>;
   if (isLoading || !data)
@@ -35,6 +45,9 @@ function CollectionPage() {
   const today = new Date().toISOString().slice(0, 10);
   const img = collectionImage(kind, data.image_path);
   const bd = backdropUrl(data.backdrop_path);
+  const present = COLLECTION_CATEGORIES.filter((c) => data.items.some((i) => i.category === c));
+  const active: CollectionCategory[] = data.categories?.length ? (data.categories as CollectionCategory[]) : present;
+  const groups = present.map((cat) => ({ cat, items: data.items.filter((i) => i.category === cat) }));
   const pct = data.progress.total ? Math.round((data.progress.watched / data.progress.total) * 100) : 0;
 
   return (
@@ -82,39 +95,71 @@ function CollectionPage() {
         <ExpandableText text={data.overview} lines={4} className="max-w-3xl text-sm leading-relaxed text-muted-foreground" />
       )}
 
-      <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
-        {data.items.map((i) => {
-          const p = posterUrl(i.poster_path);
-          const upcoming = !i.release_date || i.release_date > today;
-          return (
-            <Link
-              key={`${i.media_type}-${i.id}`}
-              to={i.media_type === "tv" ? "/serie/$id" : "/movie/$id"}
-              params={{ id: String(i.id) }}
-              className="group space-y-1.5"
-            >
-              <div className={`relative aspect-[2/3] overflow-hidden rounded-xl bg-muted ${i.watched ? "" : upcoming ? "opacity-60" : ""}`}>
-                {p && <img decoding="async" loading="lazy" src={p} alt={i.title} className="h-full w-full object-cover transition-transform group-hover:scale-105" />}
-                {i.watched && (
-                  <span className="absolute right-1.5 top-1.5 rounded-full bg-primary p-1 text-primary-foreground"><Check className="h-3 w-3" /></span>
-                )}
-                {i.watching && !i.watched && (
-                  <span className="absolute right-1.5 top-1.5 rounded-full bg-background/80 p-1 text-primary backdrop-blur"><Eye className="h-3 w-3" /></span>
-                )}
-                {upcoming && (
-                  <span className="absolute inset-x-1.5 bottom-1.5 rounded-md bg-background/85 px-1.5 py-0.5 text-center text-[10px] font-semibold uppercase tracking-wider backdrop-blur">
-                    {i.release_date ? "Coming soon" : "Announced"}
-                  </span>
-                )}
-              </div>
-              <p className="line-clamp-2 text-xs font-medium leading-tight">{i.title}</p>
-              <p className="text-[11px] text-muted-foreground">
-                {i.release_date?.slice(0, 4) ?? "TBA"} · {i.media_type === "tv" ? "Series" : "Movie"}
-              </p>
-            </Link>
-          );
-        })}
-      </div>
+      {data.following && present.length > 1 && (
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">What you follow here</p>
+          <div className="flex flex-wrap gap-2">
+            {present.map((c) => {
+              const on = active.includes(c);
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  aria-pressed={on}
+                  disabled={catM.isPending || (on && active.length === 1)}
+                  onClick={() => catM.mutate(on ? active.filter((x) => x !== c) : [...active, c])}
+                  className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-60 ${on ? "border-primary bg-primary/15 text-primary" : "border-border text-muted-foreground hover:bg-muted"}`}
+                >
+                  {on && <Check className="h-3.5 w-3.5" />}
+                  {CATEGORY_LABELS[c]}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-xs text-muted-foreground">Progress and notifications only count the parts you follow.</p>
+        </div>
+      )}
+
+      {groups.map((group) => (
+        <section key={group.cat} className={`space-y-3 ${data.following && !active.includes(group.cat) ? "opacity-50" : ""}`}>
+          <h2 className="font-display text-lg font-semibold">
+            {CATEGORY_LABELS[group.cat]} <span className="text-sm font-normal text-muted-foreground">{group.items.length}</span>
+          </h2>
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
+          {group.items.map((i) => {
+            const p = posterUrl(i.poster_path);
+            const upcoming = !i.release_date || i.release_date > today;
+            return (
+              <Link
+                key={`${i.media_type}-${i.id}`}
+                to={i.media_type === "tv" ? "/serie/$id" : "/movie/$id"}
+                params={{ id: String(i.id) }}
+                className="group space-y-1.5"
+              >
+                <div className={`relative aspect-[2/3] overflow-hidden rounded-xl bg-muted ${i.watched ? "" : upcoming ? "opacity-60" : ""}`}>
+                  {p && <img decoding="async" loading="lazy" src={p} alt={i.title} className="h-full w-full object-cover transition-transform group-hover:scale-105" />}
+                  {i.watched && (
+                    <span className="absolute right-1.5 top-1.5 rounded-full bg-primary p-1 text-primary-foreground"><Check className="h-3 w-3" /></span>
+                  )}
+                  {i.watching && !i.watched && (
+                    <span className="absolute right-1.5 top-1.5 rounded-full bg-background/80 p-1 text-primary backdrop-blur"><Eye className="h-3 w-3" /></span>
+                  )}
+                  {upcoming && (
+                    <span className="absolute inset-x-1.5 bottom-1.5 rounded-md bg-background/85 px-1.5 py-0.5 text-center text-[10px] font-semibold uppercase tracking-wider backdrop-blur">
+                      {i.release_date ? "Coming soon" : "Announced"}
+                    </span>
+                  )}
+                </div>
+                <p className="line-clamp-2 text-xs font-medium leading-tight">{i.title}</p>
+                <p className="text-[11px] text-muted-foreground">
+                  {i.release_date?.slice(0, 4) ?? "TBA"} · {i.media_type === "tv" ? "Series" : "Movie"}
+                </p>
+              </Link>
+            );
+          })}
+        </div>
+        </section>
+      ))}
     </div>
   );
 }
