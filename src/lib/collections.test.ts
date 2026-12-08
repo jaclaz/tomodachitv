@@ -28,6 +28,13 @@ describe("categories", () => {
     expect(categorize("tv", [18])).toBe("series");
     expect(categorize("movie", [28])).toBe("movie");
     expect(categorize("movie", [28], "Marvel One-Shot: Agent Carter")).toBe("extra");
+    expect(categorize("movie", [35, 878], "Team Thor: Part 2")).toBe("extra");
+    expect(categorize("movie", [35, 14], "Team Darryl")).toBe("extra");
+    expect(categorize("movie", [16, 35], "Groot Takes a Bath")).toBe("extra");
+    expect(categorize("tv", [16, 35], "I Am Groot")).toBe("extra");
+    expect(categorize("movie", [35, 878], "The Guardians of the Galaxy Holiday Special")).toBe("extra");
+    expect(categorize("movie", [28], "Avengers: Endgame")).toBe("movie");
+    expect(categorize("tv", [10765], "Loki")).toBe("series");
   });
   it("follows only the chosen parts, everything when none chosen", () => {
     const items = [{ ...m(1, "2001-01-01") }, { ...m(2, "2002-01-01"), category: "extra" as const }];
