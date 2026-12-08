@@ -1,3 +1,4 @@
+import { Layers } from "lucide-react";
 import { useState } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -46,6 +47,7 @@ const navItems = [
   { to: "/watchlist", icon: ListVideo, label: "Watchlist" },
   { to: "/watched", icon: CheckCircle2, label: "Watched" },
   { to: "/calendar", icon: CalendarDays, label: "Calendar" },
+  { to: "/collections", icon: Layers, label: "Collections" },
   { to: "/social", icon: Users, label: "Tomodachi" },
   { to: "/stats", icon: BarChart3, label: "Stats" },
   { to: "/import", icon: Download, label: "Import" },

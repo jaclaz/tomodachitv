@@ -12,6 +12,7 @@ import { MediaCard } from "@/components/media-card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ArrowLeft } from "lucide-react";
+import { PersonFollow } from "@/components/saga-banner";
 
 export const Route = createFileRoute("/_authenticated/person/$id")({
   component: PersonDetailPage,
@@ -89,6 +90,7 @@ function PersonDetailPage() {
           <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
             {person.name}
           </h1>
+          <PersonFollow id={person.id} name={person.name} profile_path={person.profile_path} />
           {(person.birthday || person.place_of_birth) && (
             <p className="text-sm text-muted-foreground">
               {person.birthday && <>Born {person.birthday}</>}

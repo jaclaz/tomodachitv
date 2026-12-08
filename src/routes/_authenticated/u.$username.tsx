@@ -1,3 +1,4 @@
+import { FollowedCollectionsRow } from "@/components/collections";
 import { useMemo } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -428,6 +429,8 @@ function UserProfilePage() {
       )}
 
       {/* Personal lists — always for self; only if any exist for others */}
+      <FollowedCollectionsRow userId={profile.id} title="Collections" />
+
       <ListsSectionGate userId={profile.id} isSelf={profile.is_self} />
 
       <FollowListDialog

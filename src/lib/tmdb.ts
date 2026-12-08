@@ -35,7 +35,7 @@ export interface MediaItem {
 }
 
 // ============ Raw TMDB shapes ============
-interface RawTv {
+export interface RawTv {
   id: number;
   name: string;
   overview: string;
@@ -45,7 +45,7 @@ interface RawTv {
   first_air_date: string;
 }
 
-interface RawMovie {
+export interface RawMovie {
   id: number;
   title: string;
   overview: string;
@@ -60,7 +60,7 @@ interface RawMulti extends Partial<RawTv & RawMovie> {
   media_type: "tv" | "movie" | "person";
 }
 
-function mapTv(r: RawTv): MediaItem {
+export function mapTv(r: RawTv): MediaItem {
   return {
     id: r.id,
     media_type: "tv",
@@ -73,7 +73,7 @@ function mapTv(r: RawTv): MediaItem {
   };
 }
 
-function mapMovie(r: RawMovie): MediaItem {
+export function mapMovie(r: RawMovie): MediaItem {
   return {
     id: r.id,
     media_type: "movie",
@@ -136,6 +136,7 @@ export interface MovieDetails extends MediaItem {
   original_language: string;
   spoken_languages: SpokenLanguage[];
   origin_country: string[];
+  collection: { id: number; name: string; poster_path: string | null } | null;
 }
 
 export interface Episode {
@@ -397,6 +398,13 @@ export const getMovieDetails = createServerFn({ method: "POST" }).middleware([re
       origin_country:
         raw.origin_country ??
         (raw.production_countries ?? []).map((c: { iso_3166_1: string }) => c.iso_3166_1),
+      collection: raw.belongs_to_collection
+        ? {
+            id: raw.belongs_to_collection.id,
+            name: raw.belongs_to_collection.name,
+            poster_path: raw.belongs_to_collection.poster_path ?? null,
+          }
+        : null,
     };
   });
 

@@ -24,3 +24,4 @@
 - Personal score icons and the Bento mascot share `OnigiriMark`, with monochrome full/half/empty states for scores. Why: the same silhouette stays recognizable across the app without changing rating values.
 
 - Public pages (/welcome, /auth) use `useRedirectWhenSignedIn` to enter the app once a session exists. Why: after the Google round-trip the guard can run before the session is stored and park the user on the landing.
+- Collections (sagas, people, curated universes) resolve live from TMDB in `src/lib/collections.server.ts`; progress uses the pure `collectionProgress` (`src/lib/collections.ts`, tested), counting only released titles. Curated universes are `curated_collections` rows matched by TMDB keyword. Why: no hand-maintained title lists to go stale.

@@ -1,3 +1,4 @@
+import { Layers } from "lucide-react";
 import { BentoCard } from "@/components/bento-card";
 import { useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
@@ -30,6 +31,7 @@ const itemClass =
 const moreItems = [
   { to: "/watched", icon: CheckCircle2, label: "Watched" },
   { to: "/calendar", icon: CalendarDays, label: "Calendar" },
+  { to: "/collections", icon: Layers, label: "Collections" },
   { to: "/social", icon: Users, label: "Tomodachi" },
   { to: "/stats", icon: BarChart3, label: "Stats" },
   { to: "/import", icon: Download, label: "Import" },

@@ -16,6 +16,7 @@ import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedBentoRouteImport } from './routes/_authenticated/bento'
 import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticated/calendar'
+import { Route as AuthenticatedCollectionsRouteImport } from './routes/_authenticated/collections'
 import { Route as AuthenticatedImportRouteImport } from './routes/_authenticated/import'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedSocialRouteImport } from './routes/_authenticated/social'
@@ -30,6 +31,7 @@ import { Route as AuthenticatedPersonIdRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedSerieIdRouteImport } from './routes/_authenticated/serie.$id'
 import { Route as AuthenticatedUUsernameRouteImport } from './routes/_authenticated/u.$username'
 import { Route as ApiPublicShowcaseRouteImport } from './routes/api/public/showcase'
+import { Route as AuthenticatedCollectionKindRefRouteImport } from './routes/_authenticated/collection.$kind.$ref'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -65,6 +67,12 @@ const AuthenticatedCalendarRoute = AuthenticatedCalendarRouteImport.update({
   path: '/calendar',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCollectionsRoute =
+  AuthenticatedCollectionsRouteImport.update({
+    id: '/collections',
+    path: '/collections',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedImportRoute = AuthenticatedImportRouteImport.update({
   id: '/import',
   path: '/import',
@@ -137,6 +145,12 @@ const ApiPublicShowcaseRoute = ApiPublicShowcaseRouteImport.update({
   path: '/api/public/showcase',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedCollectionKindRefRoute =
+  AuthenticatedCollectionKindRefRouteImport.update({
+    id: '/collection/$kind/$ref',
+    path: '/collection/$kind/$ref',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -145,6 +159,7 @@ export interface FileRoutesByFullPath {
   '/welcome': typeof WelcomeRoute
   '/bento': typeof AuthenticatedBentoRoute
   '/calendar': typeof AuthenticatedCalendarRoute
+  '/collections': typeof AuthenticatedCollectionsRoute
   '/import': typeof AuthenticatedImportRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/social': typeof AuthenticatedSocialRoute
@@ -159,6 +174,7 @@ export interface FileRoutesByFullPath {
   '/serie/$id': typeof AuthenticatedSerieIdRoute
   '/u/$username': typeof AuthenticatedUUsernameRoute
   '/api/public/showcase': typeof ApiPublicShowcaseRoute
+  '/collection/$kind/$ref': typeof AuthenticatedCollectionKindRefRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
@@ -166,6 +182,7 @@ export interface FileRoutesByTo {
   '/welcome': typeof WelcomeRoute
   '/bento': typeof AuthenticatedBentoRoute
   '/calendar': typeof AuthenticatedCalendarRoute
+  '/collections': typeof AuthenticatedCollectionsRoute
   '/import': typeof AuthenticatedImportRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/social': typeof AuthenticatedSocialRoute
@@ -181,6 +198,7 @@ export interface FileRoutesByTo {
   '/serie/$id': typeof AuthenticatedSerieIdRoute
   '/u/$username': typeof AuthenticatedUUsernameRoute
   '/api/public/showcase': typeof ApiPublicShowcaseRoute
+  '/collection/$kind/$ref': typeof AuthenticatedCollectionKindRefRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -190,6 +208,7 @@ export interface FileRoutesById {
   '/welcome': typeof WelcomeRoute
   '/_authenticated/bento': typeof AuthenticatedBentoRoute
   '/_authenticated/calendar': typeof AuthenticatedCalendarRoute
+  '/_authenticated/collections': typeof AuthenticatedCollectionsRoute
   '/_authenticated/import': typeof AuthenticatedImportRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/social': typeof AuthenticatedSocialRoute
@@ -205,6 +224,7 @@ export interface FileRoutesById {
   '/_authenticated/serie/$id': typeof AuthenticatedSerieIdRoute
   '/_authenticated/u/$username': typeof AuthenticatedUUsernameRoute
   '/api/public/showcase': typeof ApiPublicShowcaseRoute
+  '/_authenticated/collection/$kind/$ref': typeof AuthenticatedCollectionKindRefRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -215,6 +235,7 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/bento'
     | '/calendar'
+    | '/collections'
     | '/import'
     | '/notifications'
     | '/social'
@@ -229,6 +250,7 @@ export interface FileRouteTypes {
     | '/serie/$id'
     | '/u/$username'
     | '/api/public/showcase'
+    | '/collection/$kind/$ref'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/auth'
@@ -236,6 +258,7 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/bento'
     | '/calendar'
+    | '/collections'
     | '/import'
     | '/notifications'
     | '/social'
@@ -251,6 +274,7 @@ export interface FileRouteTypes {
     | '/serie/$id'
     | '/u/$username'
     | '/api/public/showcase'
+    | '/collection/$kind/$ref'
   id:
     | '__root__'
     | '/_authenticated'
@@ -259,6 +283,7 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/_authenticated/bento'
     | '/_authenticated/calendar'
+    | '/_authenticated/collections'
     | '/_authenticated/import'
     | '/_authenticated/notifications'
     | '/_authenticated/social'
@@ -274,6 +299,7 @@ export interface FileRouteTypes {
     | '/_authenticated/serie/$id'
     | '/_authenticated/u/$username'
     | '/api/public/showcase'
+    | '/_authenticated/collection/$kind/$ref'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -333,6 +359,13 @@ declare module '@tanstack/react-router' {
       path: '/calendar'
       fullPath: '/calendar'
       preLoaderRoute: typeof AuthenticatedCalendarRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/collections': {
+      id: '/_authenticated/collections'
+      path: '/collections'
+      fullPath: '/collections'
+      preLoaderRoute: typeof AuthenticatedCollectionsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/import': {
@@ -433,12 +466,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicShowcaseRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/collection/$kind/$ref': {
+      id: '/_authenticated/collection/$kind/$ref'
+      path: '/collection/$kind/$ref'
+      fullPath: '/collection/$kind/$ref'
+      preLoaderRoute: typeof AuthenticatedCollectionKindRefRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedBentoRoute: typeof AuthenticatedBentoRoute
   AuthenticatedCalendarRoute: typeof AuthenticatedCalendarRoute
+  AuthenticatedCollectionsRoute: typeof AuthenticatedCollectionsRoute
   AuthenticatedImportRoute: typeof AuthenticatedImportRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedSocialRoute: typeof AuthenticatedSocialRoute
@@ -453,11 +494,13 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPersonIdRoute: typeof AuthenticatedPersonIdRoute
   AuthenticatedSerieIdRoute: typeof AuthenticatedSerieIdRoute
   AuthenticatedUUsernameRoute: typeof AuthenticatedUUsernameRoute
+  AuthenticatedCollectionKindRefRoute: typeof AuthenticatedCollectionKindRefRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBentoRoute: AuthenticatedBentoRoute,
   AuthenticatedCalendarRoute: AuthenticatedCalendarRoute,
+  AuthenticatedCollectionsRoute: AuthenticatedCollectionsRoute,
   AuthenticatedImportRoute: AuthenticatedImportRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedSocialRoute: AuthenticatedSocialRoute,
@@ -472,6 +515,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPersonIdRoute: AuthenticatedPersonIdRoute,
   AuthenticatedSerieIdRoute: AuthenticatedSerieIdRoute,
   AuthenticatedUUsernameRoute: AuthenticatedUUsernameRoute,
+  AuthenticatedCollectionKindRefRoute: AuthenticatedCollectionKindRefRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

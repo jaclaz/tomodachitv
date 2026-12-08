@@ -1,0 +1,22 @@
+import { describe, expect, it } from "vitest";
+import { collectionProgress } from "./collections";
+
+const m = (id: number, release_date: string | null) => ({
+  id, media_type: "movie" as const, title: `T${id}`, poster_path: null, release_date,
+});
+
+describe("collectionProgress", () => {
+  const items = [m(3, "2010-01-01"), m(1, "2001-01-01"), m(2, "2005-01-01"), m(4, "2030-01-01"), m(5, null)];
+  it("counts only released titles and picks the earliest unwatched as next", () => {
+    const p = collectionProgress(items, new Set(["movie:1"]), "2026-12-08");
+    expect(p.total).toBe(3);
+    expect(p.watched).toBe(1);
+    expect(p.next?.id).toBe(2);
+    expect(p.upcoming.map((i) => i.id)).toEqual([4, 5]);
+  });
+  it("has no next when every released title is watched", () => {
+    const p = collectionProgress(items, new Set(["movie:1", "movie:2", "movie:3"]), "2026-12-08");
+    expect(p.watched).toBe(3);
+    expect(p.next).toBeNull();
+  });
+});

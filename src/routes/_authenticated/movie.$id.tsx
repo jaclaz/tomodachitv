@@ -26,6 +26,7 @@ import { RatingButton } from "@/components/rating-input";
 import { RecommendButton } from "@/components/recommend-button";
 import { TitleChats } from "@/components/recommendation-chat";
 import { RewatchButton } from "@/components/rewatch-button";
+import { SagaBanner } from "@/components/saga-banner";
 
 
 export const Route = createFileRoute("/_authenticated/movie/$id")({
@@ -289,6 +290,8 @@ function MovieDetailPage() {
           </div>
         </div>
       </section>
+
+      {movie.collection && <SagaBanner collection={movie.collection} />}
 
       <WatchProviders tmdbId={tmdbId} type="movie" />
 

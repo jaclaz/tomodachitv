@@ -15,6 +15,8 @@ import { getAllWatchedStats } from "@/lib/watched.functions";
 import { syncMediaNotifications } from "@/lib/notifications.functions";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { StatsStrip } from "@/components/stats-strip";
+import { FollowedCollectionsRow } from "@/components/collections";
+import { syncCollectionNotifications } from "@/lib/collections.functions";
 import { MediaCard } from "@/components/media-card";
 import { SearchBar } from "@/components/search-bar";
 import { CurrentlyWatching } from "@/components/currently-watching";
@@ -80,6 +82,7 @@ function HomePage() {
     if (Date.now() - last > 6 * 60 * 60 * 1000) {
       localStorage.setItem(key, String(Date.now()));
       syncMediaNotifications().catch(() => {});
+      syncCollectionNotifications().catch(() => {});
     }
   }, []);
 
@@ -185,6 +188,8 @@ function HomePage() {
       />
 
       <CurrentlyWatching />
+
+      <FollowedCollectionsRow />
 
       <UpcomingPreview />
 

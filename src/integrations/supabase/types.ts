@@ -39,6 +39,68 @@ export type Database = {
         }
         Relationships: []
       }
+      collection_follows: {
+        Row: {
+          created_at: string
+          id: string
+          image_path: string | null
+          kind: string
+          last_checked_at: string | null
+          name: string
+          ref_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          image_path?: string | null
+          kind: string
+          last_checked_at?: string | null
+          name: string
+          ref_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_path?: string | null
+          kind?: string
+          last_checked_at?: string | null
+          name?: string
+          ref_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      curated_collections: {
+        Row: {
+          accent: string | null
+          description: string | null
+          keyword_query: string
+          name: string
+          position: number
+          slug: string
+        }
+        ComputedFields: never
+        Insert: {
+          accent?: string | null
+          description?: string | null
+          keyword_query: string
+          name: string
+          position?: number
+          slug: string
+        }
+        Update: {
+          accent?: string | null
+          description?: string | null
+          keyword_query?: string
+          name?: string
+          position?: number
+          slug?: string
+        }
+        Relationships: []
+      }
       dropped_shows: {
         Row: {
           dropped_at: string
