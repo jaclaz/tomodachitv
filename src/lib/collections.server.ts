@@ -15,7 +15,7 @@ export interface ResolvedCollection {
 
 const toEntry = (m: { id: number; media_type: "movie" | "tv"; title: string; poster_path: string | null; release_date: string | null }, genre_ids?: number[]): CollectionEntry => ({
   id: m.id, media_type: m.media_type, title: m.title, poster_path: m.poster_path, release_date: m.release_date,
-  category: categorize(m.media_type, genre_ids),
+  category: categorize(m.media_type, genre_ids, m.title),
 });
 
 // Talk shows, news, reality: noise in a person's filmography.

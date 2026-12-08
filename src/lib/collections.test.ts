@@ -27,6 +27,7 @@ describe("categories", () => {
     expect(categorize("tv", [10767])).toBe("extra");
     expect(categorize("tv", [18])).toBe("series");
     expect(categorize("movie", [28])).toBe("movie");
+    expect(categorize("movie", [28], "Marvel One-Shot: Agent Carter")).toBe("extra");
   });
   it("follows only the chosen parts, everything when none chosen", () => {
     const items = [{ ...m(1, "2001-01-01") }, { ...m(2, "2002-01-01"), category: "extra" as const }];

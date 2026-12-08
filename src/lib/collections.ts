@@ -15,8 +15,11 @@ export const CATEGORY_LABELS: Record<CollectionCategory, string> = { movie: "Mov
 
 // Documentary, talk, news, reality: interviews, making-ofs and specials.
 const EXTRA_GENRES = new Set([99, 10767, 10763, 10764]);
-export function categorize(media_type: "movie" | "tv", genre_ids: number[] = []): CollectionCategory {
+// Short tie-ins such as "Marvel One-Shot: ..." aren't feature films.
+const EXTRA_TITLE = /one[-\s]?shot/i;
+export function categorize(media_type: "movie" | "tv", genre_ids: number[] = [], title = ""): CollectionCategory {
   if (genre_ids.some((g) => EXTRA_GENRES.has(g))) return "extra";
+  if (media_type === "movie" && EXTRA_TITLE.test(title)) return "extra";
   return media_type === "tv" ? "series" : "movie";
 }
 
