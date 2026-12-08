@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, Check, Eye } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, Check, ChevronDown, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ExpandableText } from "@/components/expandable-text";
 import { backdropUrl, posterUrl } from "@/lib/tmdb";
@@ -23,6 +24,7 @@ function CollectionPage() {
     queryFn: () => getCollection({ data: { kind: kind!, ref } }),
     enabled: !!kind,
   });
+  const [opened, setOpened] = useState<string[]>([]);
   const qc = useQueryClient();
   const setCats = useServerFn(setCollectionCategories);
   const catM = useMutation({
@@ -121,10 +123,31 @@ function CollectionPage() {
       )}
 
       {groups.map((group) => (
-        <section key={group.cat} className={`space-y-3 ${data.following && !active.includes(group.cat) ? "opacity-50" : ""}`}>
-          <h2 className="font-display text-lg font-semibold">
-            {CATEGORY_LABELS[group.cat]} <span className="text-sm font-normal text-muted-foreground">{group.items.length}</span>
-          </h2>
+        <section key={group.cat} className="space-y-3">
+          {(() => {
+            const off = data.following && !active.includes(group.cat);
+            const open = !off || opened.includes(group.cat);
+            return (
+              <>
+          <button
+            type="button"
+            aria-expanded={open}
+            disabled={!off}
+            onClick={() => setOpened((o) => (o.includes(group.cat) ? o.filter((x) => x !== group.cat) : [...o, group.cat]))}
+            className="flex items-center gap-2 text-left disabled:cursor-default"
+          >
+            <h2 className={`font-display text-lg font-semibold ${off ? "text-muted-foreground" : ""}`}>
+              {CATEGORY_LABELS[group.cat]} <span className="text-sm font-normal text-muted-foreground">{group.items.length}</span>
+            </h2>
+            {off && (
+              <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                Not followed · not counted
+                <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
+              </span>
+            )}
+          </button>
+          {open && (
+            <div className={off ? "opacity-50" : ""}>
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
           {group.items.map((i) => {
             const p = posterUrl(i.poster_path);
@@ -158,6 +181,11 @@ function CollectionPage() {
             );
           })}
         </div>
+            </div>
+          )}
+              </>
+            );
+          })()}
         </section>
       ))}
     </div>
