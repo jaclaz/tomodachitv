@@ -1,5 +1,5 @@
 import { tmdbFetch, mapMovie, mapTv, type RawMovie, type RawTv } from "@/lib/tmdb";
-import { categorize, type CollectionEntry, type CollectionKind } from "@/lib/collections";
+import { categorize, marvelMovieCategory, type CollectionEntry, type CollectionKind } from "@/lib/collections";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export interface ResolvedCollection {
@@ -94,10 +94,25 @@ export async function resolveCollection(
         items.push(toEntry(e, r.genre_ids));
       }
   }
+  const resolvedItems = dedupe(items);
+  if (ref === "mcu") {
+    const today = new Date().toISOString().slice(0, 10);
+    const candidates = resolvedItems.filter((i) => i.category === "movie" && i.release_date && i.release_date <= today);
+    // Discover omits runtime and can mislabel TV specials as theatrical films.
+    // At most 80 movie results; fetch their actual details in six-slot batches.
+    for (let offset = 0; offset < candidates.length; offset += 6) {
+      await Promise.all(candidates.slice(offset, offset + 6).map(async (entry) => {
+        const details = await tmdbFetch(`/movie/${entry.id}`, { append_to_response: "release_dates" });
+        const releases: { release_dates?: { type: number }[] }[] = details.release_dates?.results ?? [];
+        const theatrical = releases.some((country) => (country.release_dates ?? []).some((r) => r.type === 2 || r.type === 3));
+        entry.category = marvelMovieCategory(entry, details.runtime ?? null, theatrical, today);
+      }));
+    }
+  }
   return {
     kind, ref, name: cur.name, overview: cur.description ?? "",
     image_path: null, backdrop_path: backdrop, subtitle: "Universe",
-    items: dedupe(items),
+    items: resolvedItems,
   };
 }
 

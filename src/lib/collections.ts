@@ -24,6 +24,18 @@ export function categorize(media_type: "movie" | "tv", genre_ids: number[] = [],
   return media_type === "tv" ? "series" : "movie";
 }
 
+/** MCU Movies contains theatrical features; announced titles remain upcoming. */
+export function marvelMovieCategory(
+  entry: CollectionEntry,
+  runtime: number | null,
+  theatrical: boolean,
+  today = new Date().toISOString().slice(0, 10),
+): CollectionCategory {
+  if (entry.category !== "movie" || entry.media_type !== "movie") return entry.category;
+  if (!entry.release_date || entry.release_date > today) return entry.category;
+  return runtime !== null && runtime >= 60 && theatrical ? "movie" : "extra";
+}
+
 /** null/empty selection means "everything". */
 export function filterByCategories<T extends CollectionEntry>(items: T[], cats: string[] | null | undefined): T[] {
   if (!cats?.length) return items;
